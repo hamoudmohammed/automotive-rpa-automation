@@ -1,0 +1,20 @@
+{
+  "name": "automanager-vehicle-app",
+  "version": "1.0.0",
+  "description": "AutoManager - Fahrzeugverwaltung Testumgebung für Automotive RPA Automation",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch backend/server.ts",
+    "start": "tsx backend/server.ts",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

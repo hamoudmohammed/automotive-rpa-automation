@@ -1,0 +1,109 @@
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+export interface Vehicle {
+  id: number;
+  hersteller: string;
+  modell: string;
+  baujahr: number;
+  kennzeichen: string;
+  kilometerstand: number;
+  preis: number;
+  vin: string;
+  created_at: string;
+}
+
+export interface CreateVehicleInput {
+  hersteller: string;
+  modell: string;
+  baujahr: number;
+  kennzeichen: string;
+  kilometerstand: number;
+  preis: number;
+  vin: string;
+}
+
+const dbDir = path.resolve(process.cwd(), "database");
+const dbPath = path.join(dbDir, "automanager.db");
+const schemaPath = path.join(dbDir, "schema.sql");
+
+fs.mkdirSync(dbDir, { recursive: true });
+
+const db = new DatabaseSync(dbPath);
+const schemaSql = fs.readFileSync(schemaPath, "utf-8");
+db.exec(schemaSql);
+
+export function getAllVehicles(searchQuery?: string): Vehicle[] {
+  if (searchQuery && searchQuery.trim().length > 0) {
+    const pattern = `%${searchQuery.trim()}%`;
+    const stmt = db.prepare(`
+      SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
+      FROM vehicles
+      WHERE hersteller LIKE ?
+         OR modell LIKE ?
+         OR kennzeichen LIKE ?
+         OR vin LIKE ?
+         OR CAST(baujahr AS TEXT) LIKE ?
+      ORDER BY id DESC
+    `);
+    return stmt.all(pattern, pattern, pattern, pattern, pattern) as unknown as Vehicle[];
+  }
+
+  const stmt = db.prepare(`
+    SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
+    FROM vehicles
+    ORDER BY id DESC
+  `);
+  return stmt.all() as unknown as Vehicle[];
+}
+
+export function findVehicleByVin(vin: string): Vehicle | undefined {
+  const stmt = db.prepare(`
+    SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
+    FROM vehicles
+    WHERE UPPER(vin) = UPPER(?)
+  `);
+  return stmt.get(vin) as unknown as Vehicle | undefined;
+}
+
+export function insertVehicle(input: CreateVehicleInput): Vehicle {
+  const stmt = db.prepare(`
+    INSERT INTO vehicles (hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  const result = stmt.run(
+    input.hersteller,
+    input.modell,
+    input.baujahr,
+    input.kennzeichen,
+    input.kilometerstand,
+    input.preis,
+    input.vin
+  );
+
+  const selectStmt = db.prepare(`
+    SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
+    FROM vehicles
+    WHERE id = ?
+  `);
+  return selectStmt.get(result.lastInsertRowid) as unknown as Vehicle;
+}
+
+export function deleteVehicleById(id: number): boolean {
+  const stmt = db.prepare("DELETE FROM vehicles WHERE id = ?");
+  const result = stmt.run(id);
+  return Number(result.changes) > 0;
+}
+
+export function deleteAllVehicles(): number {
+  const stmt = db.prepare("DELETE FROM vehicles");
+  const result = stmt.run();
+  return Number(result.changes);
+}
+
+export function getVehicleCount(): number {
+  const stmt = db.prepare("SELECT COUNT(*) as total FROM vehicles");
+  const row = stmt.get() as unknown as { total: number };
+  return row.total;
+}

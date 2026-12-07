@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoManager – Fahrzeugverwaltung</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">AM</div>
+        <div>
+          <h1 class="brand-title">AutoManager</h1>
+          <p class="brand-subtitle">Interne Fahrzeugverwaltung</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button id="tab-create" data-testid="tab-create" class="nav-tab active" type="button">
+          Fahrzeug erfassen
+        </button>
+        <button id="tab-list" data-testid="tab-list" class="nav-tab" type="button">
+          Fahrzeugbestand (<span id="vehicle-count">0</span>)
+        </button>
+      </nav>
+
+      <div class="status-pill" id="system-status" data-testid="system-status">
+        <span class="status-dot"></span>
+        <span>Online</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Ansicht 1: Neues Fahrzeug erfassen -->
+    <section id="view-create" class="card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <div>
+          <p class="breadcrumb">Fahrzeugverwaltung / Neues Fahrzeug</p>
+          <h2 id="form-heading">Fahrzeug erfassen</h2>
+        </div>
+      </div>
+
+      <div
+        id="status-banner"
+        data-testid="status-banner"
+        class="status-banner hidden"
+        role="alert"
+        aria-live="polite"
+      ></div>
+
+      <form id="vehicle-form" data-testid="vehicle-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="input-hersteller">Hersteller *</label>
+            <input
+              id="input-hersteller"
+              name="hersteller"
+              data-testid="input-hersteller"
+              type="text"
+              placeholder="z. B. VW, Škoda, Audi"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-modell">Modell *</label>
+            <input
+              id="input-modell"
+              name="modell"
+              data-testid="input-modell"
+              type="text"
+              placeholder="z. B. Golf, Kamiq, A3"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-baujahr">Baujahr *</label>
+            <input
+              id="input-baujahr"
+              name="baujahr"
+              data-testid="input-baujahr"
+              type="number"
+              min="1980"
+              max="2030"
+              placeholder="z. B. 2023"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-kennzeichen">Kennzeichen *</label>
+            <input
+              id="input-kennzeichen"
+              name="kennzeichen"
+              data-testid="input-kennzeichen"
+              type="text"
+              placeholder="z. B. BO-TM 2024"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-kilometerstand">Kilometerstand *</label>
+            <input
+              id="input-kilometerstand"
+              name="kilometerstand"
+              data-testid="input-kilometerstand"
+              type="number"
+              min="0"
+              placeholder="z. B. 25000"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="input-preis">Preis (€) *</label>
+            <input
+              id="input-preis"
+              name="preis"
+              data-testid="input-preis"
+              type="number"
+              min="1"
+              step="0.01"
+              placeholder="z. B. 24900"
+              required
+            />
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="input-vin">Fahrzeugidentifikationsnummer (VIN) *</label>
+            <input
+              id="input-vin"
+              name="vin"
+              data-testid="input-vin"
+              type="text"
+              maxlength="17"
+              placeholder="17-stellige VIN, z. B. WVWZZZCDZPW123456"
+              autocomplete="off"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            id="btn-save-vehicle"
+            data-testid="btn-save-vehicle"
+            type="submit"
+            class="btn btn-primary"
+          >
+            Fahrzeug speichern
+          </button>
+          <button
+            id="btn-reset-form"
+            data-testid="btn-reset-form"
+            type="button"
+            class="btn btn-secondary"
+          >
+            Formular leeren
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Ansicht 2: Fahrzeugbestand & Suche -->
+    <section id="view-list" class="card hidden" aria-labelledby="list-heading">
+      <div class="card-header list-header">
+        <div>
+          <p class="breadcrumb">Fahrzeugverwaltung / Bestand</p>
+          <h2 id="list-heading">Registrierte Fahrzeuge</h2>
+        </div>
+
+        <div class="list-controls">
+          <input
+            id="search-input"
+            data-testid="search-input"
+            type="search"
+            placeholder="Suche (Hersteller, Modell, Kennzeichen, VIN)..."
+          />
+          <button
+            id="btn-clear-all"
+            data-testid="btn-clear-all"
+            type="button"
+            class="btn btn-danger-outline"
+            title="Alle Einträge für einen neuen RPA-Testlauf zurücksetzen"
+          >
+            Bestand zurücksetzen
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="vehicles-table" data-testid="vehicles-table">
+          <thead>
+            <tr>
+              <th>Hersteller</th>
+              <th>Modell</th>
+              <th>Baujahr</th>
+              <th>Kennzeichen</th>
+              <th>Kilometerstand</th>
+              <th>Preis (€)</th>
+              <th>VIN</th>
+              <th>Aktion</th>
+            </tr>
+          </thead>
+          <tbody id="vehicles-tbody">
+            <tr>
+              <td colspan="8" class="empty-state">Noch keine Fahrzeuge erfasst.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
