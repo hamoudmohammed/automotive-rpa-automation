@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+
+# Local SQLite database runtime files (keep schema/folder)
+vehicle-management-app/database/*.db
+vehicle-management-app/database/*.db-shm
+vehicle-management-app/database/*.db-wal
+
+# Environment files
+.env
+.env.local
+
+# UiPath local cache & temp files
+automation/.local/
+automation/.settings/
+automation/.screenshots/
+automation/Exceptions_Screenshots/
+automation/*.nupkg
+
+# Logs & temporary reports
+*.log
+reports/*.tmp
+~$*.xlsx
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

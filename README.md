@@ -1,0 +1,106 @@
+# Automotive RPA Automation
+
+**Automatisierte Fahrzeugdatenerfassung und Auftragsvorbereitung mit UiPath**
+
+Dieses Projekt demonstriert eine praxisnahe Robotic Process Automation (RPA)-Lösung für die Automobilbranche. Ein UiPath-Roboter liest täglich eingehende Fahrzeugdaten aus einer Excel-Datei (`vehicles.xlsx`), validiert die Einträge, erfasst gültige Fahrzeuge automatisiert über die Weboberfläche einer internen Fahrzeugverwaltung (**AutoManager**), unterscheidet zwischen Business- und System-Exceptions und erstellt abschließend einen strukturierten Automatisierungsbericht.
+
+---
+
+## Projektziele
+
+- **Prozessautomatisierung:** Vollständige Übertragung von Fahrzeugdaten aus Excel in eine webbasierte Fahrzeugverwaltung ohne manuelle Eingabe.
+- **Datenvalidierung:** Prüfung auf Pflichtfelder, gültige Wertebereiche (Baujahr, Kilometerstand, Preis) sowie gültiges VIN-Format und Dublettenprüfung.
+- **Robustes Exception Handling:** Klare Trennung zwischen **Business Exceptions** (z. B. doppelte VIN, fehlende Daten) und **System Exceptions** (z. B. Browser-/Server-Timeout) inkl. `Retry Scope` und Screenshot-Aufnahme.
+- **Transparenz & Reporting:** Protokollierung jeder einzelnen Zeile (`Status`, `ErrorMessage`, `ProcessedAt`) sowie Erstellung eines zusammenfassenden Abschlussberichts.
+
+---
+
+## Architektur & Ablauf
+
+```mermaid
+flowchart LR
+    A["Excel: vehicles.xlsx"] --> B["UiPath Bot: ValidateData.xaml"]
+    B -->|Gültig| C["UiPath Bot: ProcessVehicle.xaml"]
+    B -->|Ungültig| D["Business Exception Log"]
+    C --> E["AutoManager Web-App (Frontend + API)"]
+    E --> F[("SQLite Datenbank")]
+    C -->|Erfolg| G["Status: Success"]
+    C -->|Fehler| H["Retry / Screenshot / Error Log"]
+    G --> I["GenerateReport.xaml"]
+    D --> I
+    H --> I
+    I --> J["Automatisierungsbericht (Excel/CSV)"]
+```
+
+Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md) und [docs/process-description.md](docs/process-description.md).
+
+---
+
+## Projektstruktur
+
+```text
+automotive-rpa-automation/
+├── automation/                 # UiPath Studio Projekt (Main, ValidateData, ProcessVehicle, GenerateReport)
+├── vehicle-management-app/     # Testumgebung: AutoManager Web-App (TypeScript, Node.js, SQLite, HTML/CSS/JS)
+│   ├── frontend/
+│   ├── backend/
+│   └── database/
+├── data/                       # Eingabedaten (vehicles.xlsx) & Generator-Skript
+├── reports/                    # Generierte Ausführungsberichte
+├── docs/                       # Prozessbeschreibung, Architektur & Screenshots
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Verwendete Technologien
+
+| Komponente | Technologie | Zweck |
+|---|---|---|
+| RPA-Automatisierung | **UiPath Studio** | End-to-End UI- & Excel-Automatisierung |
+| Datenquelle | **Excel (.xlsx)** | Eingabeliste & Ergebnisprotokoll |
+| Web-Frontend | **HTML5, CSS3, Vanilla JS** | Weboberfläche „AutoManager“ mit stabilen UI-Selektoren |
+| Backend-API | **Node.js, TypeScript, Express** | REST-API inkl. VIN-Dublettenprüfung |
+| Datenbank | **SQLite** | Persistente Speicherung der erfassten Fahrzeuge |
+| Versionierung | **Git & GitHub** | Versionskontrolle und Dokumentation |
+
+---
+
+## Schnellstart (Testumgebung)
+
+### 1. AutoManager Web-App starten
+
+```bash
+cd vehicle-management-app
+npm install
+npm run dev
+```
+
+Die Anwendung ist anschließend unter `http://localhost:3000` erreichbar.
+
+### 2. Testdaten (Excel) generieren
+
+```bash
+cd data
+npm install
+npm run generate:10    # Erzeugt vehicles.xlsx mit 10 Testfahrzeugen (inkl. Fehlerfällen)
+npm run generate:100   # Erzeugt vehicles.xlsx mit 100 Testfahrzeugen für Lasttests
+```
+
+### 3. UiPath Workflow ausführen
+
+1. Ordner `automation/` in **UiPath Studio** öffnen.
+2. Sicherstellen, dass `AutoManager` unter `http://localhost:3000` läuft.
+3. `Main.xaml` ausführen und den Ergebnisbericht im Ordner `reports/` prüfen.
+
+---
+
+## Roadmap
+
+- [x] Projektstruktur & Dokumentation
+- [x] AutoManager Web-App (Frontend, TypeScript-Backend, SQLite)
+- [x] Excel-Testdaten-Generator (`10` & `100` Fahrzeuge)
+- [ ] UiPath Workflows (`Main`, `ValidateData`, `ProcessVehicle`, `GenerateReport`)
+- [ ] End-to-End Testlauf mit 100 Fahrzeugen & Abschlussbericht
+- [ ] Screenshots & Demo-Video
