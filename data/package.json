@@ -1,0 +1,14 @@
+{
+  "name": "automotive-rpa-testdata",
+  "version": "1.0.0",
+  "description": "Excel-Testdaten-Generator für Automotive RPA Automation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:10": "node generate-vehicles.mjs --count 10",
+    "generate:100": "node generate-vehicles.mjs --count 100"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}
