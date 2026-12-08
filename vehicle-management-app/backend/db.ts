@@ -25,10 +25,12 @@ export interface CreateVehicleInput {
 }
 
 const dbDir = path.resolve(process.cwd(), "database");
-const dbPath = path.join(dbDir, "automanager.db");
+const dbPath = process.env.DB_PATH || path.join(dbDir, "automanager.db");
 const schemaPath = path.join(dbDir, "schema.sql");
 
-fs.mkdirSync(dbDir, { recursive: true });
+if (dbPath !== ":memory:") {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+}
 
 const db = new DatabaseSync(dbPath);
 const schemaSql = fs.readFileSync(schemaPath, "utf-8");
