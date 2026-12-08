@@ -32,7 +32,7 @@ flowchart LR
     I --> J["Automatisierungsbericht (Excel/CSV)"]
 ```
 
-Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md) und [docs/process-description.md](docs/process-description.md).
+Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md), [docs/process-description.md](docs/process-description.md) und im [docs/uipath-implementation-guide.md](docs/uipath-implementation-guide.md).
 
 ---
 
