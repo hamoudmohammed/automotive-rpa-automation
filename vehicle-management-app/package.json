@@ -7,7 +7,9 @@
     "dev": "tsx watch backend/server.ts",
     "start": "tsx backend/server.ts",
     "build": "tsc --noEmit",
-    "test": "tsx --test tests/api.test.ts"
+    "test": "tsx --test tests/api.test.ts",
+    "health": "node scripts/rpa-helper.mjs health",
+    "reset-db": "node scripts/rpa-helper.mjs reset"
   },
   "dependencies": {
     "express": "^5.1.0"
