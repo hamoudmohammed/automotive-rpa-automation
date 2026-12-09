@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  vehicle-management-app:
+    name: AutoManager Build & API Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vehicle-management-app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: vehicle-management-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run build
+
+      - name: Run API integration tests
+        run: npm test
+
+  data-generator:
+    name: Excel Test Data Generator Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: data
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: data/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify sample Excel generation
+        run: npm run generate:10
