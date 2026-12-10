@@ -24,6 +24,21 @@ export interface CreateVehicleInput {
   vin: string;
 }
 
+export interface ManufacturerStat {
+  hersteller: string;
+  count: number;
+  totalValue: number;
+  averagePrice: number;
+}
+
+export interface VehicleStats {
+  totalVehicles: number;
+  totalValue: number;
+  averagePrice: number;
+  averageMileage: number;
+  byManufacturer: ManufacturerStat[];
+}
+
 const dbDir = path.resolve(process.cwd(), "database");
 const dbPath = process.env.DB_PATH || path.join(dbDir, "automanager.db");
 const schemaPath = path.join(dbDir, "schema.sql");
@@ -108,4 +123,48 @@ export function getVehicleCount(): number {
   const stmt = db.prepare("SELECT COUNT(*) as total FROM vehicles");
   const row = stmt.get() as unknown as { total: number };
   return row.total;
+}
+
+export function getVehicleStats(): VehicleStats {
+  const summaryStmt = db.prepare(`
+    SELECT
+      COUNT(*) as totalVehicles,
+      COALESCE(SUM(preis), 0) as totalValue,
+      COALESCE(AVG(preis), 0) as averagePrice,
+      COALESCE(AVG(kilometerstand), 0) as averageMileage
+    FROM vehicles
+  `);
+  const summary = summaryStmt.get() as unknown as {
+    totalVehicles: number;
+    totalValue: number;
+    averagePrice: number;
+    averageMileage: number;
+  };
+
+  const manufacturerStmt = db.prepare(`
+    SELECT
+      hersteller,
+      COUNT(*) as count,
+      COALESCE(SUM(preis), 0) as totalValue,
+      COALESCE(AVG(preis), 0) as averagePrice
+    FROM vehicles
+    GROUP BY hersteller
+    ORDER BY count DESC, hersteller ASC
+  `);
+  const rows = manufacturerStmt.all() as unknown as ManufacturerStat[];
+
+  const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+  return {
+    totalVehicles: summary.totalVehicles,
+    totalValue: round2(summary.totalValue),
+    averagePrice: round2(summary.averagePrice),
+    averageMileage: Math.round(summary.averageMileage),
+    byManufacturer: rows.map((row) => ({
+      hersteller: row.hersteller,
+      count: row.count,
+      totalValue: round2(row.totalValue),
+      averagePrice: round2(row.averagePrice),
+    })),
+  };
 }

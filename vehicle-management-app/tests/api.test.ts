@@ -142,4 +142,88 @@ describe("AutoManager API integration tests", () => {
     assert.equal(delAllBody.code, "CLEARED");
     assert.equal(delAllBody.removed, 0);
   });
+
+  it("GET /api/vehicles/stats returns empty and populated inventory metrics", async () => {
+    const emptyRes = await fetch(`${baseUrl}/api/vehicles/stats`);
+    assert.equal(emptyRes.status, 200);
+    const emptyStats = (await emptyRes.json()) as {
+      totalVehicles: number;
+      totalValue: number;
+      averagePrice: number;
+      averageMileage: number;
+      byManufacturer: Array<{ hersteller: string; count: number; totalValue: number; averagePrice: number }>;
+    };
+    assert.equal(emptyStats.totalVehicles, 0);
+    assert.equal(emptyStats.totalValue, 0);
+    assert.equal(emptyStats.averagePrice, 0);
+    assert.equal(emptyStats.averageMileage, 0);
+    assert.deepEqual(emptyStats.byManufacturer, []);
+
+    const sampleVehicles = [
+      {
+        hersteller: "VW",
+        modell: "Golf",
+        baujahr: 2023,
+        kennzeichen: "BO-TM 3001",
+        kilometerstand: 20000,
+        preis: 25000,
+        vin: "WVWZZZCDZPW300001",
+      },
+      {
+        hersteller: "VW",
+        modell: "Tiguan",
+        baujahr: 2024,
+        kennzeichen: "BO-TM 3002",
+        kilometerstand: 10000,
+        preis: 35000,
+        vin: "WVGZZZ5NZPW300002",
+      },
+      {
+        hersteller: "Audi",
+        modell: "A3",
+        baujahr: 2022,
+        kennzeichen: "DO-TM 3003",
+        kilometerstand: 30000,
+        preis: 30000,
+        vin: "WAUZZZGY8NA300003",
+      },
+    ];
+
+    for (const vehicle of sampleVehicles) {
+      const res = await fetch(`${baseUrl}/api/vehicles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vehicle),
+      });
+      assert.equal(res.status, 201);
+    }
+
+    const statsRes = await fetch(`${baseUrl}/api/vehicles/stats`);
+    assert.equal(statsRes.status, 200);
+    const stats = (await statsRes.json()) as {
+      totalVehicles: number;
+      totalValue: number;
+      averagePrice: number;
+      averageMileage: number;
+      byManufacturer: Array<{ hersteller: string; count: number; totalValue: number; averagePrice: number }>;
+    };
+
+    assert.equal(stats.totalVehicles, 3);
+    assert.equal(stats.totalValue, 90000);
+    assert.equal(stats.averagePrice, 30000);
+    assert.equal(stats.averageMileage, 20000);
+    assert.equal(stats.byManufacturer.length, 2);
+    assert.deepEqual(stats.byManufacturer[0], {
+      hersteller: "VW",
+      count: 2,
+      totalValue: 60000,
+      averagePrice: 30000,
+    });
+    assert.deepEqual(stats.byManufacturer[1], {
+      hersteller: "Audi",
+      count: 1,
+      totalValue: 30000,
+      averagePrice: 30000,
+    });
+  });
 });

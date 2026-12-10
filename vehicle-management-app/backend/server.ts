@@ -7,6 +7,7 @@ import {
   findVehicleByVin,
   getAllVehicles,
   getVehicleCount,
+  getVehicleStats,
   insertVehicle,
 } from "./db.js";
 
@@ -88,6 +89,10 @@ app.get("/api/vehicles", (req: Request, res: Response) => {
   const query = typeof req.query.q === "string" ? req.query.q : undefined;
   const vehicles = getAllVehicles(query);
   res.json({ count: vehicles.length, vehicles });
+});
+
+app.get("/api/vehicles/stats", (_req: Request, res: Response) => {
+  res.json(getVehicleStats());
 });
 
 app.post("/api/vehicles", (req: Request, res: Response) => {
