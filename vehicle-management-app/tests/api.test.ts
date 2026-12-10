@@ -226,4 +226,102 @@ describe("AutoManager API integration tests", () => {
       averagePrice: 30000,
     });
   });
+
+  it("PUT /api/vehicles/:id updates a vehicle and enforces validation and VIN uniqueness", async () => {
+    const listRes = await fetch(`${baseUrl}/api/vehicles`);
+    assert.equal(listRes.status, 200);
+    const listBody = (await listRes.json()) as {
+      vehicles: Array<{
+        id: number;
+        hersteller: string;
+        modell: string;
+        baujahr: number;
+        kennzeichen: string;
+        kilometerstand: number;
+        preis: number;
+        vin: string;
+      }>;
+    };
+    const [first, second] = listBody.vehicles;
+    assert.ok(first && second);
+
+    // Valid update keeping the same VIN
+    const updateRes = await fetch(`${baseUrl}/api/vehicles/${first.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        hersteller: first.hersteller,
+        modell: first.modell,
+        baujahr: first.baujahr,
+        kennzeichen: "BO-TM 9999",
+        kilometerstand: first.kilometerstand + 1500,
+        preis: first.preis - 500,
+        vin: first.vin,
+      }),
+    });
+    assert.equal(updateRes.status, 200);
+    const updatedBody = (await updateRes.json()) as {
+      code: string;
+      vehicle: { id: number; kennzeichen: string; kilometerstand: number; preis: number };
+    };
+    assert.equal(updatedBody.code, "UPDATED");
+    assert.equal(updatedBody.vehicle.kennzeichen, "BO-TM 9999");
+    assert.equal(updatedBody.vehicle.kilometerstand, first.kilometerstand + 1500);
+    assert.equal(updatedBody.vehicle.preis, first.preis - 500);
+
+    // Reject duplicate VIN belonging to another vehicle
+    const dupRes = await fetch(`${baseUrl}/api/vehicles/${first.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        hersteller: first.hersteller,
+        modell: first.modell,
+        baujahr: first.baujahr,
+        kennzeichen: first.kennzeichen,
+        kilometerstand: first.kilometerstand,
+        preis: first.preis,
+        vin: second.vin,
+      }),
+    });
+    assert.equal(dupRes.status, 409);
+    const dupBody = (await dupRes.json()) as { code: string };
+    assert.equal(dupBody.code, "DUPLICATE_VIN");
+
+    // Reject invalid payload
+    const invalidRes = await fetch(`${baseUrl}/api/vehicles/${first.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        hersteller: "",
+        modell: "Golf",
+        baujahr: 2023,
+        kennzeichen: "BO-TM 9999",
+        kilometerstand: 1000,
+        preis: -10,
+        vin: "BAD",
+      }),
+    });
+    assert.equal(invalidRes.status, 400);
+    const invalidBody = (await invalidRes.json()) as { code: string };
+    assert.equal(invalidBody.code, "VALIDATION_ERROR");
+
+    // Reject invalid ID and non-existent ID
+    const badIdRes = await fetch(`${baseUrl}/api/vehicles/abc`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(first),
+    });
+    assert.equal(badIdRes.status, 400);
+
+    const missingRes = await fetch(`${baseUrl}/api/vehicles/99999`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(first),
+    });
+    assert.equal(missingRes.status, 404);
+
+    // Cleanup
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

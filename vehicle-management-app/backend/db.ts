@@ -75,6 +75,15 @@ export function getAllVehicles(searchQuery?: string): Vehicle[] {
   return stmt.all() as unknown as Vehicle[];
 }
 
+export function findVehicleById(id: number): Vehicle | undefined {
+  const stmt = db.prepare(`
+    SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
+    FROM vehicles
+    WHERE id = ?
+  `);
+  return stmt.get(id) as unknown as Vehicle | undefined;
+}
+
 export function findVehicleByVin(vin: string): Vehicle | undefined {
   const stmt = db.prepare(`
     SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
@@ -105,6 +114,30 @@ export function insertVehicle(input: CreateVehicleInput): Vehicle {
     WHERE id = ?
   `);
   return selectStmt.get(result.lastInsertRowid) as unknown as Vehicle;
+}
+
+export function updateVehicleById(id: number, input: CreateVehicleInput): Vehicle | undefined {
+  const stmt = db.prepare(`
+    UPDATE vehicles
+    SET hersteller = ?, modell = ?, baujahr = ?, kennzeichen = ?, kilometerstand = ?, preis = ?, vin = ?
+    WHERE id = ?
+  `);
+  const result = stmt.run(
+    input.hersteller,
+    input.modell,
+    input.baujahr,
+    input.kennzeichen,
+    input.kilometerstand,
+    input.preis,
+    input.vin,
+    id
+  );
+
+  if (Number(result.changes) === 0) {
+    return undefined;
+  }
+
+  return findVehicleById(id);
 }
 
 export function deleteVehicleById(id: number): boolean {

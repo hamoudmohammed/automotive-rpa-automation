@@ -4,11 +4,13 @@ import {
   CreateVehicleInput,
   deleteAllVehicles,
   deleteVehicleById,
+  findVehicleById,
   findVehicleByVin,
   getAllVehicles,
   getVehicleCount,
   getVehicleStats,
   insertVehicle,
+  updateVehicleById,
 } from "./db.js";
 
 const app = express();
@@ -128,6 +130,59 @@ app.post("/api/vehicles", (req: Request, res: Response) => {
     res.status(500).json({
       code: "SYSTEM_ERROR",
       message: `Interner Fehler beim Speichern: ${message}`,
+    });
+  }
+});
+
+app.put("/api/vehicles/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ code: "INVALID_ID", message: "Ungültige Fahrzeug-ID." });
+    return;
+  }
+
+  const existingById = findVehicleById(id);
+  if (!existingById) {
+    res.status(404).json({ code: "NOT_FOUND", message: "Fahrzeug nicht gefunden." });
+    return;
+  }
+
+  const validation = validateVehiclePayload(req.body ?? {});
+  if (!validation.valid || !validation.data) {
+    res.status(400).json({
+      code: "VALIDATION_ERROR",
+      message: validation.errors.join(" "),
+      errors: validation.errors,
+    });
+    return;
+  }
+
+  const existingByVin = findVehicleByVin(validation.data.vin);
+  if (existingByVin && existingByVin.id !== id) {
+    res.status(409).json({
+      code: "DUPLICATE_VIN",
+      message: `Duplicate VIN: Fahrzeug mit VIN ${validation.data.vin} existiert bereits im System.`,
+    });
+    return;
+  }
+
+  try {
+    const updated = updateVehicleById(id, validation.data);
+    if (!updated) {
+      res.status(404).json({ code: "NOT_FOUND", message: "Fahrzeug nicht gefunden." });
+      return;
+    }
+
+    res.json({
+      code: "UPDATED",
+      message: `Fahrzeug ${updated.hersteller} ${updated.modell} (${updated.vin}) erfolgreich aktualisiert.`,
+      vehicle: updated,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unbekannter Datenbankfehler";
+    res.status(500).json({
+      code: "SYSTEM_ERROR",
+      message: `Interner Fehler beim Aktualisieren: ${message}`,
     });
   }
 });
