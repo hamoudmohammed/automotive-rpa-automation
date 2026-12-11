@@ -324,4 +324,57 @@ describe("AutoManager API integration tests", () => {
     const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
     assert.equal(cleanupRes.status, 200);
   });
+
+  it("GET /api/vehicles/:id returns a vehicle and handles invalid or missing IDs", async () => {
+    const payload = {
+      hersteller: "BMW",
+      modell: "320d",
+      baujahr: 2023,
+      kennzeichen: "E-TM 4001",
+      kilometerstand: 18500,
+      preis: 38900,
+      vin: "WBA5V51090FH40001",
+    };
+
+    const createRes = await fetch(`${baseUrl}/api/vehicles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(createRes.status, 201);
+    const created = (await createRes.json()) as { vehicle: { id: number; vin: string } };
+
+    // Fetch existing vehicle by ID
+    const getRes = await fetch(`${baseUrl}/api/vehicles/${created.vehicle.id}`);
+    assert.equal(getRes.status, 200);
+    const getBody = (await getRes.json()) as {
+      vehicle: { id: number; hersteller: string; modell: string; vin: string };
+    };
+    assert.equal(getBody.vehicle.id, created.vehicle.id);
+    assert.equal(getBody.vehicle.hersteller, payload.hersteller);
+    assert.equal(getBody.vehicle.modell, payload.modell);
+    assert.equal(getBody.vehicle.vin, payload.vin);
+
+    // Invalid ID format
+    const invalidRes = await fetch(`${baseUrl}/api/vehicles/not-a-number`);
+    assert.equal(invalidRes.status, 400);
+    const invalidBody = (await invalidRes.json()) as { code: string };
+    assert.equal(invalidBody.code, "INVALID_ID");
+
+    // Non-positive ID
+    const zeroRes = await fetch(`${baseUrl}/api/vehicles/0`);
+    assert.equal(zeroRes.status, 400);
+    const zeroBody = (await zeroRes.json()) as { code: string };
+    assert.equal(zeroBody.code, "INVALID_ID");
+
+    // Non-existent ID
+    const missingRes = await fetch(`${baseUrl}/api/vehicles/99999`);
+    assert.equal(missingRes.status, 404);
+    const missingBody = (await missingRes.json()) as { code: string };
+    assert.equal(missingBody.code, "NOT_FOUND");
+
+    // Cleanup
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

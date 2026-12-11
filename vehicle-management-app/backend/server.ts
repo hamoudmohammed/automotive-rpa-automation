@@ -97,6 +97,22 @@ app.get("/api/vehicles/stats", (_req: Request, res: Response) => {
   res.json(getVehicleStats());
 });
 
+app.get("/api/vehicles/:id", (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ code: "INVALID_ID", message: "Ungültige Fahrzeug-ID." });
+    return;
+  }
+
+  const vehicle = findVehicleById(id);
+  if (!vehicle) {
+    res.status(404).json({ code: "NOT_FOUND", message: "Fahrzeug nicht gefunden." });
+    return;
+  }
+
+  res.json({ vehicle });
+});
+
 app.post("/api/vehicles", (req: Request, res: Response) => {
   const validation = validateVehiclePayload(req.body ?? {});
 
