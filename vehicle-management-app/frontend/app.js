@@ -16,6 +16,12 @@ const searchInput = document.getElementById("search-input");
 const btnClearAll = document.getElementById("btn-clear-all");
 const tbody = document.getElementById("vehicles-tbody");
 
+const statTotalVehiclesEl = document.getElementById("stat-total-vehicles");
+const statTotalValueEl = document.getElementById("stat-total-value");
+const statAveragePriceEl = document.getElementById("stat-average-price");
+const statAverageMileageEl = document.getElementById("stat-average-mileage");
+const statsManufacturersEl = document.getElementById("stats-manufacturers");
+
 let editingVehicleId = null;
 
 function enterEditMode(vehicle) {
@@ -69,6 +75,7 @@ function switchTab(target) {
     viewList.classList.remove("hidden");
     viewCreate.classList.add("hidden");
     loadVehicles(searchInput.value);
+    loadStats();
   }
 }
 
@@ -92,6 +99,35 @@ async function refreshCount() {
     vehicleCountEl.textContent = String(data.vehicleCount ?? 0);
   } catch {
     // Ignore transient errors during startup
+  }
+}
+
+async function loadStats() {
+  try {
+    const res = await fetch("/api/vehicles/stats");
+    if (!res.ok) return;
+    const stats = await res.json();
+
+    statTotalVehiclesEl.textContent = formatNumber(stats.totalVehicles ?? 0);
+    statTotalValueEl.textContent = formatCurrency(stats.totalValue ?? 0);
+    statAveragePriceEl.textContent = formatCurrency(stats.averagePrice ?? 0);
+    statAverageMileageEl.textContent = `${formatNumber(stats.averageMileage ?? 0)} km`;
+
+    const manufacturers = Array.isArray(stats.byManufacturer) ? stats.byManufacturer : [];
+    if (manufacturers.length === 0) {
+      statsManufacturersEl.innerHTML = "";
+      statsManufacturersEl.classList.add("hidden");
+    } else {
+      statsManufacturersEl.innerHTML = manufacturers
+        .map(
+          (item) =>
+            `<span class="manufacturer-chip">${escapeHtml(item.hersteller)}: ${formatNumber(item.count)}</span>`
+        )
+        .join("");
+      statsManufacturersEl.classList.remove("hidden");
+    }
+  } catch {
+    // Ignore transient errors
   }
 }
 
@@ -262,6 +298,7 @@ tbody.addEventListener("click", async (event) => {
     exitEditMode();
   }
   await loadVehicles(searchInput.value);
+  await loadStats();
   await refreshCount();
 });
 
@@ -272,6 +309,7 @@ btnClearAll.addEventListener("click", async () => {
   await fetch("/api/vehicles", { method: "DELETE" });
   exitEditMode();
   await loadVehicles("");
+  await loadStats();
   await refreshCount();
 });
 

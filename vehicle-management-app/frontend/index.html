@@ -204,6 +204,32 @@
         </div>
       </div>
 
+      <div id="stats-grid" data-testid="stats-grid" class="stats-grid" aria-label="Bestandsstatistiken">
+        <div class="stat-card">
+          <span class="stat-label">Fahrzeuge gesamt</span>
+          <strong id="stat-total-vehicles" data-testid="stat-total-vehicles" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Gesamtwert</span>
+          <strong id="stat-total-value" data-testid="stat-total-value" class="stat-value">0 €</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ø Preis</span>
+          <strong id="stat-average-price" data-testid="stat-average-price" class="stat-value">0 €</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Ø Kilometerstand</span>
+          <strong id="stat-average-mileage" data-testid="stat-average-mileage" class="stat-value">0 km</strong>
+        </div>
+      </div>
+
+      <div
+        id="stats-manufacturers"
+        data-testid="stats-manufacturers"
+        class="stats-manufacturers hidden"
+        aria-label="Verteilung nach Hersteller"
+      ></div>
+
       <div class="table-wrapper">
         <table id="vehicles-table" data-testid="vehicles-table">
           <thead>
