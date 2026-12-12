@@ -4,13 +4,46 @@ const viewCreate = document.getElementById("view-create");
 const viewList = document.getElementById("view-list");
 
 const form = document.getElementById("vehicle-form");
+const formHeading = document.getElementById("form-heading");
+const formBreadcrumb = document.getElementById("form-breadcrumb");
+const btnSave = document.getElementById("btn-save-vehicle");
 const btnReset = document.getElementById("btn-reset-form");
+const btnCancelEdit = document.getElementById("btn-cancel-edit");
 const statusBanner = document.getElementById("status-banner");
 const vehicleCountEl = document.getElementById("vehicle-count");
 
 const searchInput = document.getElementById("search-input");
 const btnClearAll = document.getElementById("btn-clear-all");
 const tbody = document.getElementById("vehicles-tbody");
+
+let editingVehicleId = null;
+
+function enterEditMode(vehicle) {
+  editingVehicleId = vehicle.id;
+  document.getElementById("input-hersteller").value = vehicle.hersteller;
+  document.getElementById("input-modell").value = vehicle.modell;
+  document.getElementById("input-baujahr").value = vehicle.baujahr;
+  document.getElementById("input-kennzeichen").value = vehicle.kennzeichen;
+  document.getElementById("input-kilometerstand").value = vehicle.kilometerstand;
+  document.getElementById("input-preis").value = vehicle.preis;
+  document.getElementById("input-vin").value = vehicle.vin;
+
+  formBreadcrumb.textContent = "Fahrzeugverwaltung / Fahrzeug bearbeiten";
+  formHeading.textContent = `Fahrzeug bearbeiten (#${vehicle.id})`;
+  btnSave.textContent = "Änderungen speichern";
+  btnCancelEdit.classList.remove("hidden");
+  hideBanner();
+  switchTab("create");
+}
+
+function exitEditMode() {
+  editingVehicleId = null;
+  form.reset();
+  formBreadcrumb.textContent = "Fahrzeugverwaltung / Neues Fahrzeug";
+  formHeading.textContent = "Fahrzeug erfassen";
+  btnSave.textContent = "Fahrzeug speichern";
+  btnCancelEdit.classList.add("hidden");
+}
 
 function showBanner(type, message) {
   statusBanner.textContent = message;
@@ -97,13 +130,24 @@ async function loadVehicles(query = "") {
           <td>${formatCurrency(v.preis)}</td>
           <td class="vin-cell">${escapeHtml(v.vin)}</td>
           <td>
-            <button
-              type="button"
-              class="btn btn-danger-outline btn-sm"
-              data-delete-id="${v.id}"
-            >
-              Löschen
-            </button>
+            <div class="action-buttons">
+              <button
+                type="button"
+                class="btn btn-primary-outline btn-sm"
+                data-edit-id="${v.id}"
+                data-testid="btn-edit-vehicle-${v.id}"
+              >
+                Bearbeiten
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger-outline btn-sm"
+                data-delete-id="${v.id}"
+                data-testid="btn-delete-vehicle-${v.id}"
+              >
+                Löschen
+              </button>
+            </div>
           </td>
         </tr>
       `
@@ -140,18 +184,25 @@ form.addEventListener("submit", async (event) => {
     vin: document.getElementById("input-vin").value.trim().toUpperCase(),
   };
 
+  const isEditing = editingVehicleId !== null;
+  const endpoint = isEditing ? `/api/vehicles/${editingVehicleId}` : "/api/vehicles";
+  const method = isEditing ? "PUT" : "POST";
+
   try {
-    const res = await fetch("/api/vehicles", {
-      method: "POST",
+    const res = await fetch(endpoint, {
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
 
     const data = await res.json();
 
-    if (res.status === 201) {
-      showBanner("success", data.message || "Fahrzeug erfolgreich gespeichert.");
-      form.reset();
+    if (res.status === 201 || (isEditing && res.ok)) {
+      const fallbackMessage = isEditing
+        ? "Fahrzeug erfolgreich aktualisiert."
+        : "Fahrzeug erfolgreich gespeichert.";
+      showBanner("success", data.message || fallbackMessage);
+      exitEditMode();
       await refreshCount();
     } else if (res.status === 409) {
       showBanner("duplicate", data.message || "Duplicate VIN: Fahrzeug existiert bereits.");
@@ -168,6 +219,11 @@ btnReset.addEventListener("click", () => {
   hideBanner();
 });
 
+btnCancelEdit.addEventListener("click", () => {
+  exitEditMode();
+  hideBanner();
+});
+
 tabCreate.addEventListener("click", () => switchTab("create"));
 tabList.addEventListener("click", () => switchTab("list"));
 
@@ -176,11 +232,35 @@ searchInput.addEventListener("input", () => {
 });
 
 tbody.addEventListener("click", async (event) => {
-  const btn = event.target.closest("button[data-delete-id]");
-  if (!btn) return;
+  const editBtn = event.target.closest("button[data-edit-id]");
+  if (editBtn) {
+    const id = editBtn.getAttribute("data-edit-id");
+    try {
+      const res = await fetch(`/api/vehicles/${id}`);
+      if (!res.ok) {
+        switchTab("create");
+        showBanner("error", "Fahrzeug konnte zum Bearbeiten nicht geladen werden.");
+        return;
+      }
+      const data = await res.json();
+      if (data.vehicle) {
+        enterEditMode(data.vehicle);
+      }
+    } catch {
+      switchTab("create");
+      showBanner("error", "Systemfehler: Server nicht erreichbar.");
+    }
+    return;
+  }
 
-  const id = btn.getAttribute("data-delete-id");
+  const deleteBtn = event.target.closest("button[data-delete-id]");
+  if (!deleteBtn) return;
+
+  const id = Number(deleteBtn.getAttribute("data-delete-id"));
   await fetch(`/api/vehicles/${id}`, { method: "DELETE" });
+  if (editingVehicleId === id) {
+    exitEditMode();
+  }
   await loadVehicles(searchInput.value);
   await refreshCount();
 });
@@ -190,6 +270,7 @@ btnClearAll.addEventListener("click", async () => {
     return;
   }
   await fetch("/api/vehicles", { method: "DELETE" });
+  exitEditMode();
   await loadVehicles("");
   await refreshCount();
 });

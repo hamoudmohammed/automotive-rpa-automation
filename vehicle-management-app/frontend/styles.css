@@ -258,6 +258,16 @@ input:focus {
   background: #e5e7eb;
 }
 
+.btn-primary-outline {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: #93c5fd;
+}
+
+.btn-primary-outline:hover {
+  background: #eff6ff;
+}
+
 .btn-danger-outline {
   background: #ffffff;
   color: #b91c1c;
@@ -266,6 +276,12 @@ input:focus {
 
 .btn-danger-outline:hover {
   background: #fef2f2;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .btn-sm {

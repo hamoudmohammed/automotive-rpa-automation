@@ -38,7 +38,7 @@
     <section id="view-create" class="card" aria-labelledby="form-heading">
       <div class="card-header">
         <div>
-          <p class="breadcrumb">Fahrzeugverwaltung / Neues Fahrzeug</p>
+          <p id="form-breadcrumb" class="breadcrumb">Fahrzeugverwaltung / Neues Fahrzeug</p>
           <h2 id="form-heading">Fahrzeug erfassen</h2>
         </div>
       </div>
@@ -164,6 +164,14 @@
             class="btn btn-secondary"
           >
             Formular leeren
+          </button>
+          <button
+            id="btn-cancel-edit"
+            data-testid="btn-cancel-edit"
+            type="button"
+            class="btn btn-secondary hidden"
+          >
+            Bearbeitung abbrechen
           </button>
         </div>
       </form>
