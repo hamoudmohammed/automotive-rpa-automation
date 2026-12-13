@@ -39,6 +39,36 @@ export interface VehicleStats {
   byManufacturer: ManufacturerStat[];
 }
 
+export type VehicleSortField =
+  | "id"
+  | "hersteller"
+  | "modell"
+  | "baujahr"
+  | "kilometerstand"
+  | "preis";
+
+export type SortOrder = "asc" | "desc";
+
+export interface VehicleQueryOptions {
+  q?: string;
+  hersteller?: string;
+  minPreis?: number;
+  maxPreis?: number;
+  minBaujahr?: number;
+  maxBaujahr?: number;
+  sort?: VehicleSortField;
+  order?: SortOrder;
+}
+
+const SORT_COLUMN_MAP: Record<VehicleSortField, string> = {
+  id: "id",
+  hersteller: "hersteller",
+  modell: "modell",
+  baujahr: "baujahr",
+  kilometerstand: "kilometerstand",
+  preis: "preis",
+};
+
 const dbDir = path.resolve(process.cwd(), "database");
 const dbPath = process.env.DB_PATH || path.join(dbDir, "automanager.db");
 const schemaPath = path.join(dbDir, "schema.sql");
@@ -51,28 +81,62 @@ const db = new DatabaseSync(dbPath);
 const schemaSql = fs.readFileSync(schemaPath, "utf-8");
 db.exec(schemaSql);
 
-export function getAllVehicles(searchQuery?: string): Vehicle[] {
-  if (searchQuery && searchQuery.trim().length > 0) {
-    const pattern = `%${searchQuery.trim()}%`;
-    const stmt = db.prepare(`
-      SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
-      FROM vehicles
-      WHERE hersteller LIKE ?
-         OR modell LIKE ?
-         OR kennzeichen LIKE ?
-         OR vin LIKE ?
-         OR CAST(baujahr AS TEXT) LIKE ?
-      ORDER BY id DESC
-    `);
-    return stmt.all(pattern, pattern, pattern, pattern, pattern) as unknown as Vehicle[];
+export function getAllVehicles(options: VehicleQueryOptions = {}): Vehicle[] {
+  const conditions: string[] = [];
+  const params: Array<string | number> = [];
+
+  if (options.q && options.q.trim().length > 0) {
+    const pattern = `%${options.q.trim()}%`;
+    conditions.push(`(
+      hersteller LIKE ?
+      OR modell LIKE ?
+      OR kennzeichen LIKE ?
+      OR vin LIKE ?
+      OR CAST(baujahr AS TEXT) LIKE ?
+    )`);
+    params.push(pattern, pattern, pattern, pattern, pattern);
   }
+
+  if (options.hersteller && options.hersteller.trim().length > 0) {
+    conditions.push("LOWER(hersteller) = LOWER(?)");
+    params.push(options.hersteller.trim());
+  }
+
+  if (typeof options.minPreis === "number") {
+    conditions.push("preis >= ?");
+    params.push(options.minPreis);
+  }
+
+  if (typeof options.maxPreis === "number") {
+    conditions.push("preis <= ?");
+    params.push(options.maxPreis);
+  }
+
+  if (typeof options.minBaujahr === "number") {
+    conditions.push("baujahr >= ?");
+    params.push(options.minBaujahr);
+  }
+
+  if (typeof options.maxBaujahr === "number") {
+    conditions.push("baujahr <= ?");
+    params.push(options.maxBaujahr);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const sortColumn = options.sort ? SORT_COLUMN_MAP[options.sort] : "id";
+  const sortDirection = options.order === "asc" ? "ASC" : "DESC";
+  const orderClause =
+    sortColumn === "id"
+      ? `ORDER BY id ${sortDirection}`
+      : `ORDER BY ${sortColumn} ${sortDirection}, id DESC`;
 
   const stmt = db.prepare(`
     SELECT id, hersteller, modell, baujahr, kennzeichen, kilometerstand, preis, vin, created_at
     FROM vehicles
-    ORDER BY id DESC
+    ${whereClause}
+    ${orderClause}
   `);
-  return stmt.all() as unknown as Vehicle[];
+  return stmt.all(...params) as unknown as Vehicle[];
 }
 
 export function findVehicleById(id: number): Vehicle | undefined {

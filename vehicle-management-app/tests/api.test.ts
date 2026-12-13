@@ -377,4 +377,130 @@ describe("AutoManager API integration tests", () => {
     const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
     assert.equal(cleanupRes.status, 200);
   });
+
+  it("GET /api/vehicles supports filtering, sorting, and query validation", async () => {
+    const sampleVehicles = [
+      {
+        hersteller: "VW",
+        modell: "Golf",
+        baujahr: 2021,
+        kennzeichen: "BO-TM 5001",
+        kilometerstand: 45000,
+        preis: 21000,
+        vin: "WVWZZZCDZPW500001",
+      },
+      {
+        hersteller: "VW",
+        modell: "Tiguan",
+        baujahr: 2024,
+        kennzeichen: "BO-TM 5002",
+        kilometerstand: 8000,
+        preis: 36000,
+        vin: "WVGZZZ5NZPW500002",
+      },
+      {
+        hersteller: "Audi",
+        modell: "A3",
+        baujahr: 2023,
+        kennzeichen: "DO-TM 5003",
+        kilometerstand: 22000,
+        preis: 29500,
+        vin: "WAUZZZGY8NA500003",
+      },
+      {
+        hersteller: "BMW",
+        modell: "320d",
+        baujahr: 2022,
+        kennzeichen: "E-TM 5004",
+        kilometerstand: 31000,
+        preis: 33000,
+        vin: "WBA5V51090FH50004",
+      },
+    ];
+
+    for (const vehicle of sampleVehicles) {
+      const res = await fetch(`${baseUrl}/api/vehicles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vehicle),
+      });
+      assert.equal(res.status, 201);
+    }
+
+    // Filter by manufacturer (case-insensitive)
+    const byHerstellerRes = await fetch(`${baseUrl}/api/vehicles?hersteller=vw`);
+    assert.equal(byHerstellerRes.status, 200);
+    const byHerstellerBody = (await byHerstellerRes.json()) as {
+      count: number;
+      vehicles: Array<{ hersteller: string; modell: string }>;
+    };
+    assert.equal(byHerstellerBody.count, 2);
+    assert.ok(byHerstellerBody.vehicles.every((v) => v.hersteller === "VW"));
+
+    // Filter by price range
+    const byPriceRes = await fetch(`${baseUrl}/api/vehicles?minPreis=25000&maxPreis=34000`);
+    assert.equal(byPriceRes.status, 200);
+    const byPriceBody = (await byPriceRes.json()) as {
+      count: number;
+      vehicles: Array<{ modell: string; preis: number }>;
+    };
+    assert.equal(byPriceBody.count, 2);
+    assert.ok(byPriceBody.vehicles.every((v) => v.preis >= 25000 && v.preis <= 34000));
+
+    // Filter by year range
+    const byYearRes = await fetch(`${baseUrl}/api/vehicles?minBaujahr=2023&maxBaujahr=2024`);
+    assert.equal(byYearRes.status, 200);
+    const byYearBody = (await byYearRes.json()) as {
+      count: number;
+      vehicles: Array<{ baujahr: number }>;
+    };
+    assert.equal(byYearBody.count, 2);
+    assert.ok(byYearBody.vehicles.every((v) => v.baujahr >= 2023 && v.baujahr <= 2024));
+
+    // Sort by price ascending
+    const sortAscRes = await fetch(`${baseUrl}/api/vehicles?sort=preis&order=asc`);
+    assert.equal(sortAscRes.status, 200);
+    const sortAscBody = (await sortAscRes.json()) as { vehicles: Array<{ preis: number }> };
+    assert.deepEqual(
+      sortAscBody.vehicles.map((v) => v.preis),
+      [21000, 29500, 33000, 36000]
+    );
+
+    // Sort by price descending
+    const sortDescRes = await fetch(`${baseUrl}/api/vehicles?sort=preis&order=desc`);
+    assert.equal(sortDescRes.status, 200);
+    const sortDescBody = (await sortDescRes.json()) as { vehicles: Array<{ preis: number }> };
+    assert.deepEqual(
+      sortDescBody.vehicles.map((v) => v.preis),
+      [36000, 33000, 29500, 21000]
+    );
+
+    // Combined filter + sort
+    const combinedRes = await fetch(`${baseUrl}/api/vehicles?hersteller=VW&sort=baujahr&order=asc`);
+    assert.equal(combinedRes.status, 200);
+    const combinedBody = (await combinedRes.json()) as { vehicles: Array<{ modell: string; baujahr: number }> };
+    assert.deepEqual(
+      combinedBody.vehicles.map((v) => v.modell),
+      ["Golf", "Tiguan"]
+    );
+
+    // Invalid query parameters return 400 INVALID_QUERY
+    const invalidQueries = [
+      "sort=invalidField",
+      "order=up",
+      "minPreis=abc",
+      "minPreis=40000&maxPreis=20000",
+      "minBaujahr=2025&maxBaujahr=2020",
+    ];
+    for (const qs of invalidQueries) {
+      const badRes = await fetch(`${baseUrl}/api/vehicles?${qs}`);
+      assert.equal(badRes.status, 400, `Expected 400 for query: ${qs}`);
+      const badBody = (await badRes.json()) as { code: string };
+      assert.equal(badBody.code, "INVALID_QUERY");
+    }
+
+    // Cleanup
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

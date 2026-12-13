@@ -2,6 +2,9 @@ import express, { Request, Response } from "express";
 import path from "node:path";
 import {
   CreateVehicleInput,
+  SortOrder,
+  VehicleQueryOptions,
+  VehicleSortField,
   deleteAllVehicles,
   deleteVehicleById,
   findVehicleById,
@@ -87,9 +90,101 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
+const ALLOWED_SORT_FIELDS = new Set<VehicleSortField>([
+  "id",
+  "hersteller",
+  "modell",
+  "baujahr",
+  "kilometerstand",
+  "preis",
+]);
+
+function parseVehicleQuery(query: Request["query"]): {
+  valid: boolean;
+  error?: string;
+  options?: VehicleQueryOptions;
+} {
+  const options: VehicleQueryOptions = {};
+
+  if (typeof query.q === "string" && query.q.trim().length > 0) {
+    options.q = query.q.trim();
+  }
+
+  if (typeof query.hersteller === "string" && query.hersteller.trim().length > 0) {
+    options.hersteller = query.hersteller.trim();
+  }
+
+  const parseNumberParam = (raw: unknown, name: string, integerOnly = false): { ok: boolean; value?: number; error?: string } => {
+    if (raw === undefined || raw === "") return { ok: true };
+    if (typeof raw !== "string") return { ok: false, error: `Ungültiger Parameter '${name}'.` };
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0 || (integerOnly && !Number.isInteger(parsed))) {
+      return { ok: false, error: `Ungültiger Wert für '${name}'.` };
+    }
+    return { ok: true, value: parsed };
+  };
+
+  const minPreis = parseNumberParam(query.minPreis, "minPreis");
+  if (!minPreis.ok) return { valid: false, error: minPreis.error };
+  if (minPreis.value !== undefined) options.minPreis = minPreis.value;
+
+  const maxPreis = parseNumberParam(query.maxPreis, "maxPreis");
+  if (!maxPreis.ok) return { valid: false, error: maxPreis.error };
+  if (maxPreis.value !== undefined) options.maxPreis = maxPreis.value;
+
+  if (
+    options.minPreis !== undefined &&
+    options.maxPreis !== undefined &&
+    options.minPreis > options.maxPreis
+  ) {
+    return { valid: false, error: "'minPreis' darf nicht größer als 'maxPreis' sein." };
+  }
+
+  const minBaujahr = parseNumberParam(query.minBaujahr, "minBaujahr", true);
+  if (!minBaujahr.ok) return { valid: false, error: minBaujahr.error };
+  if (minBaujahr.value !== undefined) options.minBaujahr = minBaujahr.value;
+
+  const maxBaujahr = parseNumberParam(query.maxBaujahr, "maxBaujahr", true);
+  if (!maxBaujahr.ok) return { valid: false, error: maxBaujahr.error };
+  if (maxBaujahr.value !== undefined) options.maxBaujahr = maxBaujahr.value;
+
+  if (
+    options.minBaujahr !== undefined &&
+    options.maxBaujahr !== undefined &&
+    options.minBaujahr > options.maxBaujahr
+  ) {
+    return { valid: false, error: "'minBaujahr' darf nicht größer als 'maxBaujahr' sein." };
+  }
+
+  if (query.sort !== undefined && query.sort !== "") {
+    if (typeof query.sort !== "string" || !ALLOWED_SORT_FIELDS.has(query.sort as VehicleSortField)) {
+      return {
+        valid: false,
+        error: `Ungültiges Sortierfeld. Erlaubt: ${Array.from(ALLOWED_SORT_FIELDS).join(", ")}.`,
+      };
+    }
+    options.sort = query.sort as VehicleSortField;
+  }
+
+  if (query.order !== undefined && query.order !== "") {
+    const normalizedOrder = typeof query.order === "string" ? query.order.toLowerCase() : "";
+    if (normalizedOrder !== "asc" && normalizedOrder !== "desc") {
+      return { valid: false, error: "Ungültige Sortierreihenfolge. Erlaubt: asc, desc." };
+    }
+    options.order = normalizedOrder as SortOrder;
+  }
+
+  return { valid: true, options };
+}
+
 app.get("/api/vehicles", (req: Request, res: Response) => {
-  const query = typeof req.query.q === "string" ? req.query.q : undefined;
-  const vehicles = getAllVehicles(query);
+  const parsed = parseVehicleQuery(req.query);
+  if (!parsed.valid || !parsed.options) {
+    res.status(400).json({ code: "INVALID_QUERY", message: parsed.error || "Ungültige Abfrageparameter." });
+    return;
+  }
+
+  const vehicles = getAllVehicles(parsed.options);
   res.json({ count: vehicles.length, vehicles });
 });
 
