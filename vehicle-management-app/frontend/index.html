@@ -192,6 +192,20 @@
             type="search"
             placeholder="Suche (Hersteller, Modell, Kennzeichen, VIN)..."
           />
+          <select
+            id="sort-select"
+            data-testid="sort-select"
+            aria-label="Sortierung"
+            class="sort-select"
+          >
+            <option value="id:desc">Neueste zuerst</option>
+            <option value="preis:asc">Preis aufsteigend</option>
+            <option value="preis:desc">Preis absteigend</option>
+            <option value="baujahr:desc">Baujahr (neu → alt)</option>
+            <option value="baujahr:asc">Baujahr (alt → neu)</option>
+            <option value="kilometerstand:asc">Kilometerstand aufsteigend</option>
+            <option value="hersteller:asc">Hersteller (A → Z)</option>
+          </select>
           <button
             id="btn-clear-all"
             data-testid="btn-clear-all"

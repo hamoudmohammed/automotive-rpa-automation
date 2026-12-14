@@ -13,6 +13,7 @@ const statusBanner = document.getElementById("status-banner");
 const vehicleCountEl = document.getElementById("vehicle-count");
 
 const searchInput = document.getElementById("search-input");
+const sortSelect = document.getElementById("sort-select");
 const btnClearAll = document.getElementById("btn-clear-all");
 const tbody = document.getElementById("vehicles-tbody");
 
@@ -23,6 +24,7 @@ const statAverageMileageEl = document.getElementById("stat-average-mileage");
 const statsManufacturersEl = document.getElementById("stats-manufacturers");
 
 let editingVehicleId = null;
+let selectedManufacturer = "";
 
 function enterEditMode(vehicle) {
   editingVehicleId = vehicle.id;
@@ -114,16 +116,27 @@ async function loadStats() {
     statAverageMileageEl.textContent = `${formatNumber(stats.averageMileage ?? 0)} km`;
 
     const manufacturers = Array.isArray(stats.byManufacturer) ? stats.byManufacturer : [];
+    if (
+      selectedManufacturer &&
+      !manufacturers.some((m) => m.hersteller.toLowerCase() === selectedManufacturer.toLowerCase())
+    ) {
+      selectedManufacturer = "";
+    }
+
     if (manufacturers.length === 0) {
       statsManufacturersEl.innerHTML = "";
       statsManufacturersEl.classList.add("hidden");
     } else {
-      statsManufacturersEl.innerHTML = manufacturers
-        .map(
-          (item) =>
-            `<span class="manufacturer-chip">${escapeHtml(item.hersteller)}: ${formatNumber(item.count)}</span>`
-        )
+      const allChipActive = selectedManufacturer === "" ? " active" : "";
+      const allChip = `<button type="button" class="manufacturer-chip${allChipActive}" data-manufacturer="" data-testid="chip-manufacturer-all">Alle (${formatNumber(stats.totalVehicles ?? 0)})</button>`;
+      const chips = manufacturers
+        .map((item) => {
+          const isActive =
+            selectedManufacturer.toLowerCase() === item.hersteller.toLowerCase() ? " active" : "";
+          return `<button type="button" class="manufacturer-chip${isActive}" data-manufacturer="${escapeHtml(item.hersteller)}" data-testid="chip-manufacturer-${escapeHtml(item.hersteller)}">${escapeHtml(item.hersteller)}: ${formatNumber(item.count)}</button>`;
+        })
         .join("");
+      statsManufacturersEl.innerHTML = allChip + chips;
       statsManufacturersEl.classList.remove("hidden");
     }
   } catch {
@@ -131,17 +144,33 @@ async function loadStats() {
   }
 }
 
-async function loadVehicles(query = "") {
-  const url = query.trim()
-    ? `/api/vehicles?q=${encodeURIComponent(query.trim())}`
-    : "/api/vehicles";
+function buildVehicleQueryParams(query = searchInput.value) {
+  const params = new URLSearchParams();
+  if (query.trim()) {
+    params.set("q", query.trim());
+  }
+  if (selectedManufacturer) {
+    params.set("hersteller", selectedManufacturer);
+  }
+  if (sortSelect && sortSelect.value) {
+    const [sort, order] = sortSelect.value.split(":");
+    if (sort) params.set("sort", sort);
+    if (order) params.set("order", order);
+  }
+  return params;
+}
+
+async function loadVehicles(query = searchInput.value) {
+  const params = buildVehicleQueryParams(query);
+  const qs = params.toString();
+  const url = qs ? `/api/vehicles?${qs}` : "/api/vehicles";
 
   try {
     const res = await fetch(url);
     const data = await res.json();
     const vehicles = data.vehicles || [];
 
-    if (!query.trim()) {
+    if (!query.trim() && !selectedManufacturer) {
       vehicleCountEl.textContent = String(vehicles.length);
     }
 
@@ -267,6 +296,30 @@ searchInput.addEventListener("input", () => {
   loadVehicles(searchInput.value);
 });
 
+sortSelect.addEventListener("change", () => {
+  loadVehicles(searchInput.value);
+});
+
+statsManufacturersEl.addEventListener("click", (event) => {
+  const chip = event.target.closest("button[data-manufacturer]");
+  if (!chip) return;
+  const manufacturer = chip.getAttribute("data-manufacturer") || "";
+  selectedManufacturer =
+    selectedManufacturer.toLowerCase() === manufacturer.toLowerCase() && manufacturer !== ""
+      ? ""
+      : manufacturer;
+
+  statsManufacturersEl.querySelectorAll("button[data-manufacturer]").forEach((btn) => {
+    const val = btn.getAttribute("data-manufacturer") || "";
+    const isActive =
+      (selectedManufacturer === "" && val === "") ||
+      (selectedManufacturer !== "" && val.toLowerCase() === selectedManufacturer.toLowerCase());
+    btn.classList.toggle("active", isActive);
+  });
+
+  loadVehicles(searchInput.value);
+});
+
 tbody.addEventListener("click", async (event) => {
   const editBtn = event.target.closest("button[data-edit-id]");
   if (editBtn) {
@@ -307,6 +360,7 @@ btnClearAll.addEventListener("click", async () => {
     return;
   }
   await fetch("/api/vehicles", { method: "DELETE" });
+  selectedManufacturer = "";
   exitEditMode();
   await loadVehicles("");
   await loadStats();
