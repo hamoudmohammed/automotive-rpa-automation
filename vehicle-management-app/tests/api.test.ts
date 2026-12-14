@@ -503,4 +503,60 @@ describe("AutoManager API integration tests", () => {
     const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
     assert.equal(cleanupRes.status, 200);
   });
+
+  it("GET /api/vehicles/export returns CSV data and supports filtering and sorting", async () => {
+    const sampleVehicles = [
+      {
+        hersteller: "VW",
+        modell: "Golf, Style",
+        baujahr: 2023,
+        kennzeichen: "BO-TM 6001",
+        kilometerstand: 15000,
+        preis: 26500,
+        vin: "WVWZZZCDZPW600001",
+      },
+      {
+        hersteller: "Audi",
+        modell: "A4",
+        baujahr: 2024,
+        kennzeichen: "DO-TM 6002",
+        kilometerstand: 9000,
+        preis: 42000,
+        vin: "WAUZZZF40PA600002",
+      },
+    ];
+
+    for (const vehicle of sampleVehicles) {
+      const res = await fetch(`${baseUrl}/api/vehicles`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vehicle),
+      });
+      assert.equal(res.status, 201);
+    }
+
+    const csvRes = await fetch(`${baseUrl}/api/vehicles/export?sort=preis&order=asc`);
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.headers.get("content-type") || "", /text\/csv/i);
+    assert.match(csvRes.headers.get("content-disposition") || "", /vehicles\.csv/i);
+
+    const csvText = await csvRes.text();
+    const lines = csvText.trim().split("\n");
+    assert.equal(lines.length, 3);
+    assert.equal(lines[0], "id,hersteller,modell,baujahr,kennzeichen,kilometerstand,preis,vin,created_at");
+    assert.ok(lines[1].includes('"Golf, Style"'));
+    assert.ok(lines[2].includes("WAUZZZF40PA600002"));
+
+    const filteredCsvRes = await fetch(`${baseUrl}/api/vehicles/export?hersteller=Audi`);
+    assert.equal(filteredCsvRes.status, 200);
+    const filteredLines = (await filteredCsvRes.text()).trim().split("\n");
+    assert.equal(filteredLines.length, 2);
+    assert.ok(filteredLines[1].includes("Audi"));
+
+    const badExportRes = await fetch(`${baseUrl}/api/vehicles/export?sort=invalid`);
+    assert.equal(badExportRes.status, 400);
+
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

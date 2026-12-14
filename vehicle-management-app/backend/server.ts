@@ -188,8 +188,47 @@ app.get("/api/vehicles", (req: Request, res: Response) => {
   res.json({ count: vehicles.length, vehicles });
 });
 
+function escapeCsvCell(value: unknown): string {
+  const str = String(value ?? "");
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
 app.get("/api/vehicles/stats", (_req: Request, res: Response) => {
   res.json(getVehicleStats());
+});
+
+app.get("/api/vehicles/export", (req: Request, res: Response) => {
+  const parsed = parseVehicleQuery(req.query);
+  if (!parsed.valid || !parsed.options) {
+    res.status(400).json({ code: "INVALID_QUERY", message: parsed.error || "Ungültige Abfrageparameter." });
+    return;
+  }
+
+  const vehicles = getAllVehicles(parsed.options);
+  const header = "id,hersteller,modell,baujahr,kennzeichen,kilometerstand,preis,vin,created_at";
+  const rows = vehicles.map((v) =>
+    [
+      v.id,
+      v.hersteller,
+      v.modell,
+      v.baujahr,
+      v.kennzeichen,
+      v.kilometerstand,
+      v.preis,
+      v.vin,
+      v.created_at,
+    ]
+      .map(escapeCsvCell)
+      .join(",")
+  );
+
+  const csv = [header, ...rows].join("\n") + "\n";
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="vehicles.csv"');
+  res.send(csv);
 });
 
 app.get("/api/vehicles/:id", (req: Request, res: Response) => {

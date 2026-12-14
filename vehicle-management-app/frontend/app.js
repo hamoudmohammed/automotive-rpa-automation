@@ -14,6 +14,7 @@ const vehicleCountEl = document.getElementById("vehicle-count");
 
 const searchInput = document.getElementById("search-input");
 const sortSelect = document.getElementById("sort-select");
+const btnExportCsv = document.getElementById("btn-export-csv");
 const btnClearAll = document.getElementById("btn-clear-all");
 const tbody = document.getElementById("vehicles-tbody");
 
@@ -298,6 +299,11 @@ searchInput.addEventListener("input", () => {
 
 sortSelect.addEventListener("change", () => {
   loadVehicles(searchInput.value);
+});
+
+btnExportCsv.addEventListener("click", () => {
+  const qs = buildVehicleQueryParams(searchInput.value).toString();
+  window.location.href = qs ? `/api/vehicles/export?${qs}` : "/api/vehicles/export";
 });
 
 statsManufacturersEl.addEventListener("click", (event) => {
