@@ -9,7 +9,9 @@
     "build": "tsc --noEmit",
     "test": "tsx --test tests/api.test.ts",
     "health": "node scripts/rpa-helper.mjs health",
-    "reset-db": "node scripts/rpa-helper.mjs reset"
+    "reset-db": "node scripts/rpa-helper.mjs reset",
+    "stats": "node scripts/rpa-helper.mjs stats",
+    "seed-db": "node scripts/rpa-helper.mjs seed"
   },
   "dependencies": {
     "express": "^5.1.0"
