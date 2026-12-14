@@ -559,4 +559,85 @@ describe("AutoManager API integration tests", () => {
     const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
     assert.equal(cleanupRes.status, 200);
   });
+
+  it("POST /api/vehicles/bulk imports valid vehicles and reports duplicates and errors", async () => {
+    // Reject empty or invalid bulk payload
+    const emptyRes = await fetch(`${baseUrl}/api/vehicles/bulk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vehicles: [] }),
+    });
+    assert.equal(emptyRes.status, 400);
+    const emptyBody = (await emptyRes.json()) as { code: string };
+    assert.equal(emptyBody.code, "INVALID_PAYLOAD");
+
+    const batch = {
+      vehicles: [
+        {
+          hersteller: "VW",
+          modell: "Passat",
+          baujahr: 2023,
+          kennzeichen: "BO-TM 7001",
+          kilometerstand: 19000,
+          preis: 31500,
+          vin: "WVWZZZ3CZPW700001",
+        },
+        {
+          hersteller: "Škoda",
+          modell: "Octavia",
+          baujahr: 2024,
+          kennzeichen: "E-TM 7002",
+          kilometerstand: 5000,
+          preis: 29900,
+          vin: "TMBJJ7NX0PY700002",
+        },
+        {
+          // Duplicate VIN within the same batch
+          hersteller: "VW",
+          modell: "Passat",
+          baujahr: 2023,
+          kennzeichen: "BO-TM 7003",
+          kilometerstand: 19000,
+          preis: 31500,
+          vin: "WVWZZZ3CZPW700001",
+        },
+        {
+          // Invalid payload
+          hersteller: "",
+          modell: "Broken",
+          baujahr: 1900,
+          kennzeichen: "",
+          kilometerstand: -10,
+          preis: 0,
+          vin: "INVALID",
+        },
+      ],
+    };
+
+    const bulkRes = await fetch(`${baseUrl}/api/vehicles/bulk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(batch),
+    });
+    assert.equal(bulkRes.status, 200);
+    const bulkBody = (await bulkRes.json()) as {
+      code: string;
+      summary: { total: number; created: number; duplicates: number; errors: number };
+      results: Array<{ index: number; status: string }>;
+    };
+    assert.equal(bulkBody.code, "BULK_PROCESSED");
+    assert.deepEqual(bulkBody.summary, {
+      total: 4,
+      created: 2,
+      duplicates: 1,
+      errors: 1,
+    });
+    assert.deepEqual(
+      bulkBody.results.map((r) => r.status),
+      ["created", "created", "duplicate", "validation_error"]
+    );
+
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

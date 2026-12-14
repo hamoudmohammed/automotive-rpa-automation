@@ -247,6 +247,82 @@ app.get("/api/vehicles/:id", (req: Request, res: Response) => {
   res.json({ vehicle });
 });
 
+app.post("/api/vehicles/bulk", (req: Request, res: Response) => {
+  const items = Array.isArray(req.body) ? req.body : req.body?.vehicles;
+  if (!Array.isArray(items) || items.length === 0) {
+    res.status(400).json({
+      code: "INVALID_PAYLOAD",
+      message: "Erwartet wird ein nicht-leeres Array von Fahrzeugen (Body oder Feld 'vehicles').",
+    });
+    return;
+  }
+
+  let created = 0;
+  let duplicates = 0;
+  let errors = 0;
+  const results: Array<Record<string, unknown>> = [];
+
+  for (let index = 0; index < items.length; index++) {
+    const rawItem = items[index];
+    const payload =
+      rawItem && typeof rawItem === "object" ? (rawItem as Record<string, unknown>) : {};
+    const validation = validateVehiclePayload(payload);
+
+    if (!validation.valid || !validation.data) {
+      errors++;
+      results.push({
+        index,
+        status: "validation_error",
+        vin: String(payload.vin ?? "").trim().toUpperCase(),
+        errors: validation.errors,
+      });
+      continue;
+    }
+
+    const existing = findVehicleByVin(validation.data.vin);
+    if (existing) {
+      duplicates++;
+      results.push({
+        index,
+        status: "duplicate",
+        vin: validation.data.vin,
+        message: `Duplicate VIN: Fahrzeug mit VIN ${validation.data.vin} existiert bereits im System.`,
+      });
+      continue;
+    }
+
+    try {
+      const inserted = insertVehicle(validation.data);
+      created++;
+      results.push({
+        index,
+        status: "created",
+        vehicle: inserted,
+      });
+    } catch (err) {
+      errors++;
+      const message = err instanceof Error ? err.message : "Unbekannter Datenbankfehler";
+      results.push({
+        index,
+        status: "system_error",
+        vin: validation.data.vin,
+        message,
+      });
+    }
+  }
+
+  res.status(200).json({
+    code: "BULK_PROCESSED",
+    summary: {
+      total: items.length,
+      created,
+      duplicates,
+      errors,
+    },
+    results,
+  });
+});
+
 app.post("/api/vehicles", (req: Request, res: Response) => {
   const validation = validateVehiclePayload(req.body ?? {});
 
