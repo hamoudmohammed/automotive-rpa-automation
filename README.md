@@ -40,11 +40,14 @@ Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md), [
 
 ```text
 automotive-rpa-automation/
+├── .github/workflows/ci.yml    # GitHub Actions CI (Build, API-Tests & Excel-Generator-Check)
 ├── automation/                 # UiPath Studio Projekt (Main, ValidateData, ProcessVehicle, GenerateReport)
 ├── vehicle-management-app/     # Testumgebung: AutoManager Web-App (TypeScript, Node.js, SQLite, HTML/CSS/JS)
-│   ├── frontend/
-│   ├── backend/
-│   └── database/
+│   ├── frontend/               # Weboberfläche (Erfassen, Bearbeiten, Filter, Sortierung, Stats, CSV-Export)
+│   ├── backend/                # Express REST-API & SQLite-Datenzugriff
+│   ├── database/               # SQLite-Schema
+│   ├── scripts/                # RPA-Helper-CLI (health, stats, seed, reset)
+│   └── tests/                  # API-Integrationstests (node:test)
 ├── data/                       # Eingabedaten (vehicles.xlsx) & Generator-Skript
 ├── reports/                    # Generierte Ausführungsberichte
 ├── docs/                       # Prozessbeschreibung, Architektur & Screenshots
@@ -63,6 +66,7 @@ automotive-rpa-automation/
 | Web-Frontend | **HTML5, CSS3, Vanilla JS** | Weboberfläche „AutoManager“ mit stabilen UI-Selektoren |
 | Backend-API | **Node.js, TypeScript, Express** | REST-API inkl. VIN-Dublettenprüfung |
 | Datenbank | **SQLite** | Persistente Speicherung der erfassten Fahrzeuge |
+| Tests & CI | **node:test, tsx, GitHub Actions** | Automatisierter TypeScript-Build, API-Integrationstests & Daten-Check |
 | Versionierung | **Git & GitHub** | Versionskontrolle und Dokumentation |
 
 ---
@@ -78,6 +82,23 @@ npm run dev
 ```
 
 Die Anwendung ist anschließend unter `http://localhost:3000` erreichbar.
+
+**Funktionen der Weboberfläche:**
+- Fahrzeuge erfassen, bearbeiten (`PUT /api/vehicles/:id`) und löschen
+- Echtzeit-Suche, Sortierung (Preis, Baujahr, Kilometerstand, Hersteller) und klickbare Hersteller-Filter
+- Bestandsstatistiken (Gesamtanzahl, Gesamtwert, Ø Preis, Ø Kilometerstand, Verteilung nach Hersteller)
+- CSV-Export der aktuellen (auch gefilterten/sortierten) Fahrzeugliste
+
+**Hilfsskripte & Tests (`vehicle-management-app/`):**
+
+```bash
+npm run build      # TypeScript-Typprüfung (tsc --noEmit)
+npm test           # API-Integrationstests ausführen
+npm run health     # Prüft, ob AutoManager erreichbar ist
+npm run seed-db    # Legt 5 Beispielfahrzeuge über den Bulk-Endpunkt an
+npm run stats      # Zeigt Bestandsstatistiken im Terminal an
+npm run reset-db   # Setzt alle Fahrzeuge für einen neuen RPA-Lauf zurück
+```
 
 ### 2. Testdaten (Excel) generieren
 
@@ -99,7 +120,8 @@ npm run generate:100   # Erzeugt vehicles.xlsx mit 100 Testfahrzeugen für Lastt
 ## Roadmap
 
 - [x] Projektstruktur & Dokumentation
-- [x] AutoManager Web-App (Frontend, TypeScript-Backend, SQLite)
+- [x] AutoManager Web-App (Frontend, TypeScript-Backend, SQLite, CRUD, Stats, Filter/Sort, CSV-Export, Bulk-Import)
+- [x] API-Integrationstests, RPA-Hilfsskripte & GitHub Actions CI
 - [x] Excel-Testdaten-Generator (`10` & `100` Fahrzeuge)
 - [ ] UiPath Workflows (`Main`, `ValidateData`, `ProcessVehicle`, `GenerateReport`)
 - [ ] End-to-End Testlauf mit 100 Fahrzeugen & Abschlussbericht
