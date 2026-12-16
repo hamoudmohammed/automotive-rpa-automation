@@ -640,4 +640,56 @@ describe("AutoManager API integration tests", () => {
     const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
     assert.equal(cleanupRes.status, 200);
   });
+
+  it("GET /api/vehicles/vin/:vin looks up a vehicle case-insensitively and validates VIN", async () => {
+    const payload = {
+      hersteller: "Mercedes-Benz",
+      modell: "C 200",
+      baujahr: 2024,
+      kennzeichen: "D-TM 8001",
+      kilometerstand: 12000,
+      preis: 41900,
+      vin: "W1K2060421F800001",
+    };
+
+    const createRes = await fetch(`${baseUrl}/api/vehicles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(createRes.status, 201);
+    const created = (await createRes.json()) as { vehicle: { id: number; vin: string } };
+
+    // Exact uppercase VIN lookup
+    const exactRes = await fetch(`${baseUrl}/api/vehicles/vin/${payload.vin}`);
+    assert.equal(exactRes.status, 200);
+    const exactBody = (await exactRes.json()) as {
+      vehicle: { id: number; hersteller: string; modell: string; vin: string };
+    };
+    assert.equal(exactBody.vehicle.id, created.vehicle.id);
+    assert.equal(exactBody.vehicle.hersteller, payload.hersteller);
+    assert.equal(exactBody.vehicle.vin, payload.vin);
+
+    // Case-insensitive lowercase VIN lookup
+    const lowerRes = await fetch(`${baseUrl}/api/vehicles/vin/${payload.vin.toLowerCase()}`);
+    assert.equal(lowerRes.status, 200);
+    const lowerBody = (await lowerRes.json()) as { vehicle: { id: number; vin: string } };
+    assert.equal(lowerBody.vehicle.id, created.vehicle.id);
+    assert.equal(lowerBody.vehicle.vin, payload.vin);
+
+    // Invalid VIN format
+    const invalidRes = await fetch(`${baseUrl}/api/vehicles/vin/SHORTVIN`);
+    assert.equal(invalidRes.status, 400);
+    const invalidBody = (await invalidRes.json()) as { code: string };
+    assert.equal(invalidBody.code, "INVALID_VIN");
+
+    // Valid format but non-existent VIN
+    const missingRes = await fetch(`${baseUrl}/api/vehicles/vin/WVWZZZCDZPW999999`);
+    assert.equal(missingRes.status, 404);
+    const missingBody = (await missingRes.json()) as { code: string };
+    assert.equal(missingBody.code, "NOT_FOUND");
+
+    const cleanupRes = await fetch(`${baseUrl}/api/vehicles`, { method: "DELETE" });
+    assert.equal(cleanupRes.status, 200);
+  });
 });

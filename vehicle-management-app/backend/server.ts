@@ -231,6 +231,28 @@ app.get("/api/vehicles/export", (req: Request, res: Response) => {
   res.send(csv);
 });
 
+app.get("/api/vehicles/vin/:vin", (req: Request, res: Response) => {
+  const vin = String(req.params.vin ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{17}$/.test(vin)) {
+    res.status(400).json({
+      code: "INVALID_VIN",
+      message: "VIN muss genau 17 alphanumerische Zeichen enthalten.",
+    });
+    return;
+  }
+
+  const vehicle = findVehicleByVin(vin);
+  if (!vehicle) {
+    res.status(404).json({
+      code: "NOT_FOUND",
+      message: `Fahrzeug mit VIN ${vin} nicht gefunden.`,
+    });
+    return;
+  }
+
+  res.json({ vehicle });
+});
+
 app.get("/api/vehicles/:id", (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
