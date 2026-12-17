@@ -14,11 +14,17 @@ vehicle-management-app/database/*.db-wal
 .env.local
 
 # UiPath local cache & temp files
-automation/.local/
-automation/.settings/
-automation/.screenshots/
-automation/Exceptions_Screenshots/
-automation/*.nupkg
+automation/**/.local/
+automation/**/.settings/
+automation/**/.screenshots/
+automation/**/.storage/
+automation/**/.tmh/
+automation/**/.project/
+automation/**/.claude/
+automation/**/AGENTS.md
+automation/**/CLAUDE.md
+automation/**/Exceptions_Screenshots/
+automation/**/*.nupkg
 
 # Logs & temporary reports
 *.log
