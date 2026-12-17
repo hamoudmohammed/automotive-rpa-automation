@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Fahrzeugidentifikations…",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "NIyHePwlXE-bZUTnI3-S6A",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/NIyHePwlXE-bZUTnI3-S6A",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:11:12.0403432Z",
+  "Updated": "2026-12-16T12:11:12.0403432Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

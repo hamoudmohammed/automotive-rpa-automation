@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Baujahr ",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "iq0-sgP98EKgSzd1uWg--g",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/iq0-sgP98EKgSzd1uWg--g",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:04:37.1856572Z",
+  "Updated": "2026-12-16T12:04:37.1856572Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-16"?>
+<ObjectRepositoryTargetData ContentHash="-LZ7MT3n2UuiXiFVExZycw" Reference="xjwVc3yttUK70F2g9VDyXg/HvHtG17DiE-WETYl4j30Gw" xmlns="http://schemas.uipath.com/workflow/activities/uix" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ObjectRepositoryTargetData.Data>
+    <TargetAnchorable x:Key="TargetAnchorable" BrowserURL="localhost" DesignTimeRectangle="980, 562, 598, 50" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='input-kennzeichen' tag='INPUT' type='text' class='' placeholder='z. B. BO-TM 2024' aaname='Kennzeichen *' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' fuzzylevel:aaname='0.0' /&gt;" Guid="062c3fec-d0d9-4c94-8ca1-fbecba963735" IsResponsive="True" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
+      <TargetAnchorable.Anchors>
+        <scg:List x:TypeArguments="ITarget" Capacity="4">
+          <Target DesignTimeRectangle="980, 527, 598, 28" ElementType="Text" FuzzySelectorArgument="&lt;webctrl aaname='Kennzeichen *' tag='LABEL' type='' class='' fuzzylevel:aaname='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' check:innerText='Kennzeichen *' /&gt;" Guid="be2b21bf-d880-495c-bd32-e3a9cc9c0b8f" SearchSteps="FuzzySelector" />
+        </scg:List>
+      </TargetAnchorable.Anchors>
+      <imageRef attrName="InformativeScreenshot" originalValue="48f82c635673b07dc702e5324f5936c2.jpg" xmlns="">0JY9C8MbH-0G_l8_A6alvYA</imageRef>
+    </TargetAnchorable>
+    <x:String x:Key="ActivityType">TypeInto</x:String>
+  </ObjectRepositoryTargetData.Data>
+</ObjectRepositoryTargetData>

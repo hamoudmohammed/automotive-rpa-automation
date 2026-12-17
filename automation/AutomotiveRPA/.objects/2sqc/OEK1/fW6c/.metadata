@@ -1,0 +1,13 @@
+﻿{
+  "Name": "AutoManager – Fahrzeugverwaltung - Brave",
+  "Type": "Screen",
+  "Id": "fW6cEHzZO0-LBOLpGAByig",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/fW6cEHzZO0-LBOLpGAByig",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/OEK1bHRI2US9sbRT6UNMcg",
+  "Created": "2026-12-16T11:40:25.178672Z",
+  "Updated": "2026-12-16T11:40:25.178672Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

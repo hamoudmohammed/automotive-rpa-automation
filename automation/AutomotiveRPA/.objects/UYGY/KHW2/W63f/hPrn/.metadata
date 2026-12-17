@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Kilometerstand ",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "hPrnrAMMhk2hLR4Qj6OrmQ",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/hPrnrAMMhk2hLR4Qj6OrmQ",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:08:03.4280904Z",
+  "Updated": "2026-12-16T12:08:03.4280904Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

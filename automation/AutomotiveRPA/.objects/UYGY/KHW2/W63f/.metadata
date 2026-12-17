@@ -1,0 +1,13 @@
+﻿{
+  "Name": "Chrome AutoManager – Fahrzeugverwaltung",
+  "Type": "Screen",
+  "Id": "W63f4kXBg0uF8pUYWsEDpw",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/KHW2Rdq_vkWKzpIEEQXfvg",
+  "Created": "2026-12-16T11:47:15.269293Z",
+  "Updated": "2026-12-16T11:47:15.269293Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

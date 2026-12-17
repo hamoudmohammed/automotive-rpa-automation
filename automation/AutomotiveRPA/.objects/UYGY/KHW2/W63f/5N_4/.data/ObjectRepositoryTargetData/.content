@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-16"?>
+<ObjectRepositoryTargetData ContentHash="vfvZDY_tBEOViiDZSwNDpQ" Reference="xjwVc3yttUK70F2g9VDyXg/5N_4JlhWQEmzHx6acnI1fQ" xmlns="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ObjectRepositoryTargetData.Data>
+    <TargetAnchorable x:Key="TargetAnchorable" BrowserURL="localhost" DesignTimeRectangle="980, 669, 598, 50" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='input-preis' tag='INPUT' /&gt;" Guid="49f58e99-7f94-4afb-8cc0-e44e943573cb" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive">
+      <imageRef attrName="InformativeScreenshot" originalValue="4d39e9212c2e3a78b13b18b0f8098dfa.jpg" xmlns="">0XHZ9OoKy7EOXEmXc2qSo1g</imageRef>
+    </TargetAnchorable>
+    <x:String x:Key="ActivityType">TypeInto</x:String>
+  </ObjectRepositoryTargetData.Data>
+</ObjectRepositoryTargetData>

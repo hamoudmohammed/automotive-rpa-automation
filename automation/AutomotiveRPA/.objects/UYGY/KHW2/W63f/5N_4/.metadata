@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Preis (€) ",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "5N_4JlhWQEmzHx6acnI1fQ",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/5N_4JlhWQEmzHx6acnI1fQ",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:09:11.9478906Z",
+  "Updated": "2026-12-16T12:09:11.9478906Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

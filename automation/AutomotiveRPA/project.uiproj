@@ -1,0 +1,6 @@
+{
+  "Name": "AutomotiveRPA",
+  "ProjectType": "Process",
+  "Description": "RPA-Automatisierung zur Fahrzeugdatenerfassung aus Excel in AutoManager.",
+  "MainFile": "Main.xaml"
+}

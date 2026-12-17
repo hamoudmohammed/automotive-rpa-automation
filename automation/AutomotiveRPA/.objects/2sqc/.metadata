@@ -1,0 +1,12 @@
+﻿{
+  "Name": "AutoManager – Fahrzeugverwaltung - Brave",
+  "Type": "App",
+  "Id": "2sqcEWrueEyhUprs4evi1g",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/2sqcEWrueEyhUprs4evi1g",
+  "Created": "2026-12-16T11:40:24.0942586Z",
+  "Updated": "2026-12-16T11:40:24.0942586Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

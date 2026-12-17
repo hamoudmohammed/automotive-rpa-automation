@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Fahrzeug speichern",
+  "Type": "Element",
+  "TaxonomyType": "Button",
+  "Id": "fK7iamx-e0u1bCLhIipi0Q",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/fK7iamx-e0u1bCLhIipi0Q",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:12:18.076439Z",
+  "Updated": "2026-12-16T12:12:18.076439Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Kennzeichen ",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "HvHtG17DiE-WETYl4j30Gw",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/HvHtG17DiE-WETYl4j30Gw",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-16T12:06:28.9360892Z",
+  "Updated": "2026-12-16T12:06:28.9360892Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
