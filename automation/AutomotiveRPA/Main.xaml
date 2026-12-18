@@ -47,6 +47,7 @@
       <x:String>UiPath.DataTableUtilities</x:String>
       <x:String>System.Security</x:String>
       <x:String>UiPath.UIAutomationNext.Contracts</x:String>
+      <x:String>UiPath.UIAutomationNext.Activities.Models</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -107,44 +108,50 @@
       <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
       <AssemblyReference>UiPath.OCR.Activities</AssemblyReference>
       <AssemblyReference>System.Runtime.InteropServices</AssemblyReference>
+      <AssemblyReference>UiPath.Workflow</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Core</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic.Forms</AssemblyReference>
+      <AssemblyReference>System.CodeDom</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Main Sequence" sap:VirtualizedContainerService.HintSize="822,2763.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Main Sequence" sap:VirtualizedContainerService.HintSize="822,3591.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="sd:DataTable" Name="dtVehicles" />
+      <Variable x:TypeArguments="x:String" Name="strStatus" />
+      <Variable x:TypeArguments="x:String" Name="strMessage" />
     </Sequence.Variables>
     <sap:WorkflowViewStateService.ViewState>
       <scg:Dictionary x:TypeArguments="x:String, x:Object">
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <ui:ReadRange Range="{x:Null}" AddHeaders="True" DataTable="[dtVehicles]" DisplayName="Read Range Workbook" sap:VirtualizedContainerService.HintSize="486.4,226.4" sap2010:WorkflowViewState.IdRef="ReadRange_1" SheetName="Vehicles" WorkbookPathResource="[LocalResource.FromPath(&quot;D:\\Arbeit\\Privat\\UiPath\\data\\vehicles.xlsx&quot;)]" />
-    <WriteLine DisplayName="Write Line" sap:VirtualizedContainerService.HintSize="486.4,122.4" sap2010:WorkflowViewState.IdRef="WriteLine_1" Text="[&quot;Anzahl geladener Fahrzeuge: &quot; &amp; dtVehicles.Rows.Count.ToString]" />
-    <uix:NApplicationCard AttachMode="ByInstance" DisplayName="Chrome AutoManager – Fahrzeugverwaltung" HealingAgentBehavior="Job" sap:VirtualizedContainerService.HintSize="486.4,2391.2" sap2010:WorkflowViewState.IdRef="NApplicationCard_3" InteractionMode="DebuggerApi" ScopeGuid="3a091e22-843f-4c53-a35d-b66d9aaee514" Version="V2">
+    <ui:ReadRange Range="{x:Null}" AddHeaders="True" DataTable="[dtVehicles]" DisplayName="Read Range Workbook" sap:VirtualizedContainerService.HintSize="548.8,226.4" sap2010:WorkflowViewState.IdRef="ReadRange_1" SheetName="Vehicles" WorkbookPathResource="[LocalResource.FromPath(&quot;D:\\Arbeit\\Privat\\UiPath\\data\\vehicles.xlsx&quot;)]" />
+    <WriteLine DisplayName="Write Line" sap:VirtualizedContainerService.HintSize="548.8,122.4" sap2010:WorkflowViewState.IdRef="WriteLine_1" Text="[&quot;Anzahl geladener Fahrzeuge: &quot; &amp; dtVehicles.Rows.Count.ToString]" />
+    <uix:NApplicationCard AttachMode="ByInstance" DisplayName="Chrome AutoManager – Fahrzeugverwaltung" HealingAgentBehavior="Job" sap:VirtualizedContainerService.HintSize="548.8,2949.6" sap2010:WorkflowViewState.IdRef="NApplicationCard_3" InteractionMode="DebuggerApi" ScopeGuid="3a091e22-843f-4c53-a35d-b66d9aaee514" Version="V2">
       <uix:NApplicationCard.Body>
         <ActivityAction x:TypeArguments="x:Object">
           <ActivityAction.Argument>
             <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
           </ActivityAction.Argument>
-          <Sequence DisplayName="Ausführen" sap:VirtualizedContainerService.HintSize="484.8,2196.8" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Sequence DisplayName="Ausführen" sap:VirtualizedContainerService.HintSize="547.2,2746.4" sap2010:WorkflowViewState.IdRef="Sequence_4">
             <sap:WorkflowViewStateService.ViewState>
               <scg:Dictionary x:TypeArguments="x:String, x:Object">
                 <x:Boolean x:Key="IsExpanded">True</x:Boolean>
               </scg:Dictionary>
             </sap:WorkflowViewStateService.ViewState>
-            <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[dtVehicles]" DisplayName="For Each Row in Data Table" sap:VirtualizedContainerService.HintSize="451.2,2136.8" sap2010:WorkflowViewState.IdRef="ForEachRow_2">
+            <ui:ForEachRow ColumnNames="{x:Null}" CurrentIndex="{x:Null}" DataTable="[dtVehicles]" DisplayName="For Each Row in Data Table" sap:VirtualizedContainerService.HintSize="513.6,2686.4" sap2010:WorkflowViewState.IdRef="ForEachRow_2">
               <ui:ForEachRow.Body>
                 <ActivityAction x:TypeArguments="sd:DataRow">
                   <ActivityAction.Argument>
                     <DelegateInArgument x:TypeArguments="sd:DataRow" Name="CurrentRow" />
                   </ActivityAction.Argument>
-                  <Sequence DisplayName="Text" sap:VirtualizedContainerService.HintSize="449.6,1964" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                  <Sequence DisplayName="Text" sap:VirtualizedContainerService.HintSize="512,2513.6" sap2010:WorkflowViewState.IdRef="Sequence_5">
                     <sap:WorkflowViewStateService.ViewState>
                       <scg:Dictionary x:TypeArguments="x:String, x:Object">
                         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
                       </scg:Dictionary>
                     </sap:WorkflowViewStateService.ViewState>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Hersteller'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_1" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Hersteller&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Hersteller'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_1" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Hersteller&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="zC3bgTgMq0qocWsIqKC58g" DesignTimeRectangle="360, 455, 598, 50" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='input-hersteller' tag='INPUT' type='text' class='' placeholder='z. B. VW, Škoda, Audi' aaname='Hersteller *' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' fuzzylevel:aaname='0.0' /&gt;" Guid="f5534fe2-6f05-42a4-93e8-88d3a19c27c2" InformativeScreenshot="dd7305a351ed1e55291ca7f6e5e39c99.jpg" IsResponsive="True" Reference="xjwVc3yttUK70F2g9VDyXg/zIwJhn4s_EexF4W3IumHWg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
                           <uix:TargetAnchorable.Anchors>
@@ -165,7 +172,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Modell'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_2" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Modell&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Modell'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_2" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Modell&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="nU-ergfZ6EeikvcPj6KT5A" DesignTimeRectangle="980, 455, 598, 50" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='input-modell' tag='INPUT' type='text' class='' placeholder='z. B. Golf, Kamiq, A3' aaname='Modell *' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' fuzzylevel:aaname='0.0' /&gt;" Guid="5a742f1b-ea20-49b4-ac1a-a0b1879924f2" InformativeScreenshot="77a46c9fc12827a6812d8c83781c67f9.jpg" IsResponsive="True" Reference="xjwVc3yttUK70F2g9VDyXg/M33b0mnYpUqQDsz0aWSeWw" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
                           <uix:TargetAnchorable.Anchors>
@@ -186,7 +193,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Baujahr'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_3" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Baujahr&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Baujahr'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_3" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Baujahr&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="oBBfMO1CgkaFP6HCS207rQ" DesignTimeRectangle="360, 562, 598, 50" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='input-baujahr' tag='INPUT' /&gt;" Guid="259aea3c-d01b-4bce-a0ca-4d40a03100ba" InformativeScreenshot="8810778cf484b8695308101cf54dcf98.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/iq0-sgP98EKgSzd1uWg--g" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
                       </uix:NTypeInto.Target>
@@ -201,7 +208,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Kennzeichen'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_4" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Kennzeichen&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Kennzeichen'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_4" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Kennzeichen&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="-LZ7MT3n2UuiXiFVExZycw" DesignTimeRectangle="980, 562, 598, 50" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='input-kennzeichen' tag='INPUT' type='text' class='' placeholder='z. B. BO-TM 2024' aaname='Kennzeichen *' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' fuzzylevel:aaname='0.0' /&gt;" Guid="062c3fec-d0d9-4c94-8ca1-fbecba963735" InformativeScreenshot="48f82c635673b07dc702e5324f5936c2.jpg" IsResponsive="True" Reference="xjwVc3yttUK70F2g9VDyXg/HvHtG17DiE-WETYl4j30Gw" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
                           <uix:TargetAnchorable.Anchors>
@@ -222,7 +229,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Kilometerstand'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_5" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Kilometer&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Kilometerstand'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_5" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Kilometer&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="-5oUUaHcu06vG6et2jHmPw" DesignTimeRectangle="360, 669, 598, 50" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='input-kilometerstand' tag='INPUT' /&gt;" Guid="0f958fee-b247-49de-83bc-2cb7e7ca235d" InformativeScreenshot="2aac320ae98f357c19c5d2ce129662ba.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/hPrnrAMMhk2hLR4Qj6OrmQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
                       </uix:NTypeInto.Target>
@@ -237,7 +244,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Preis (€)'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_6" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Preis&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Preis (€)'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_6" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;Preis&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="vfvZDY_tBEOViiDZSwNDpQ" DesignTimeRectangle="980, 669, 598, 50" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='input-preis' tag='INPUT' /&gt;" Guid="49f58e99-7f94-4afb-8cc0-e44e943573cb" InformativeScreenshot="4d39e9212c2e3a78b13b18b0f8098dfa.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/5N_4JlhWQEmzHx6acnI1fQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
                       </uix:NTypeInto.Target>
@@ -252,7 +259,7 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Fahrzeugidentifikations…'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_7" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;VIN&quot;).ToString]" Version="V5">
+                    <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type Into 'Fahrzeugidentifikations…'" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,245.6" sap2010:WorkflowViewState.IdRef="NTypeInto_7" InteractionMode="SameAsCard" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Text="[CurrentRow(&quot;VIN&quot;).ToString]" Version="V5">
                       <uix:NTypeInto.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="3xJHRYYF5Ey9xrtIhcluSw" DesignTimeRectangle="360, 777, 1218, 50" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='input-vin' tag='INPUT' type='text' class='' placeholder='17-stellige VIN, z. B. WVWZZZCDZPW123456' aaname='Fahrzeugidentifikationsnummer (VIN) *' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' fuzzylevel:aaname='0.0' /&gt;" Guid="909ca576-4631-4a3f-ba41-ba9d7d4bc164" InformativeScreenshot="fb5100a5ba8bbbe177227140804db995.jpg" IsResponsive="True" Reference="xjwVc3yttUK70F2g9VDyXg/NIyHePwlXE-bZUTnI3-S6A" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
                           <uix:TargetAnchorable.Anchors>
@@ -273,11 +280,51 @@
                         </uix:VerifyExecutionTypeIntoOptions>
                       </uix:NTypeInto.VerifyOptions>
                     </uix:NTypeInto>
-                    <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="1" DisplayName="Click 'Fahrzeug speichern'" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="416,184.8" sap2010:WorkflowViewState.IdRef="NClick_1" InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Version="V5">
+                    <uix:NClick ActivateBefore="True" ClickType="Single" DelayAfter="1" DisplayName="Click 'Fahrzeug speichern'" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,193.6" sap2010:WorkflowViewState.IdRef="NClick_1" InteractionMode="SameAsCard" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Version="V5">
                       <uix:NClick.Target>
                         <uix:TargetAnchorable BrowserURL="localhost" ContentHash="mpYhmk8slU6LlxkYuYHRCg" DesignTimeRectangle="360, 857, 232, 50" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='btn-save-vehicle' tag='BUTTON' /&gt;" Guid="ea18a73b-00aa-4960-9a38-23a7fdb93428" InformativeScreenshot="65400ba0fd844259255662b1edc738d5.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/fK7iamx-e0u1bCLhIipi0Q" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
                       </uix:NClick.Target>
                     </uix:NClick>
+                    <uix:NGetAttributeGeneric x:TypeArguments="x:String" Attribute="data-status" DisplayName="Get Attribute 'Hersteller ist ein Pfli…'" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,195.2" sap2010:WorkflowViewState.IdRef="NGetAttributeGeneric`1_1" Result="[strStatus]" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" Version="V5">
+                      <uix:NGetAttributeGeneric.Target>
+                        <uix:TargetAnchorable BrowserURL="localhost" ContentHash="v7QHKhBf5kukVU_KO-2A_Q" DesignTimeRectangle="351, 420, 1218, 90" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='status-banner' tag='DIV' /&gt;" Guid="edf26d00-19dd-4b35-9083-8a4a5ead3533" InformativeScreenshot="3469138d628e4e1bad61d64b21d85bee.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/x1UosBT6VEubdvtpz_aSEA" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+                      </uix:NGetAttributeGeneric.Target>
+                    </uix:NGetAttributeGeneric>
+                    <uix:NGetText DisplayName="Get Text 'Hersteller ist ein Pfli…'" HealingAgentBehavior="SameAsCard" sap:VirtualizedContainerService.HintSize="478.4,142.4" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="3a091e22-843f-4c53-a35d-b66d9aaee514" TextString="[strMessage]" Version="V5">
+                      <uix:NGetText.Target>
+                        <uix:TargetAnchorable BrowserURL="localhost" ContentHash="v7QHKhBf5kukVU_KO-2A_Q" DesignTimeRectangle="351, 420, 1218, 90" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='status-banner' tag='DIV' /&gt;" Guid="edf26d00-19dd-4b35-9083-8a4a5ead3533" InformativeScreenshot="3469138d628e4e1bad61d64b21d85bee.jpg" Reference="xjwVc3yttUK70F2g9VDyXg/x1UosBT6VEubdvtpz_aSEA" ScopeSelectorArgument="&lt;html app='chrome.exe' title='AutoManager – Fahrzeugverwaltung' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+                      </uix:NGetText.Target>
+                    </uix:NGetText>
+                    <ui:MultipleAssign DisplayName="Multiple Assign" sap:VirtualizedContainerService.HintSize="478.4,203.2" sap2010:WorkflowViewState.IdRef="MultipleAssign_1">
+                      <ui:MultipleAssign.AssignOperations>
+                        <scg:List x:TypeArguments="ui:AssignOperation" Capacity="4">
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_1">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:Object">[CurrentRow("Status")]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:Object">[If(strStatus = "success", "Success", If(strStatus = "duplicate", "Duplicate", "Validation Error"))]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_2">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:Object">[CurrentRow("ErrorMessage")]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:Object">[If(strStatus = "success", "", strMessage)]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                          <ui:AssignOperation sap2010:WorkflowViewState.IdRef="AssignOperation_3">
+                            <ui:AssignOperation.To>
+                              <OutArgument x:TypeArguments="x:Object">[CurrentRow("ProcessedAt")]</OutArgument>
+                            </ui:AssignOperation.To>
+                            <ui:AssignOperation.Value>
+                              <InArgument x:TypeArguments="x:Object">[Now.ToString("yyyy-MM-dd HH:mm:ss")]</InArgument>
+                            </ui:AssignOperation.Value>
+                          </ui:AssignOperation>
+                        </scg:List>
+                      </ui:MultipleAssign.AssignOperations>
+                    </ui:MultipleAssign>
                   </Sequence>
                 </ActivityAction>
               </ui:ForEachRow.Body>
@@ -293,5 +340,6 @@
         </uix:TargetApp>
       </uix:NApplicationCard.TargetApp>
     </uix:NApplicationCard>
+    <ui:WriteRange StartingCell="{x:Null}" DataTable="[dtVehicles]" DisplayName="Write Range Workbook" sap:VirtualizedContainerService.HintSize="548.8,269.6" sap2010:WorkflowViewState.IdRef="WriteRange_1" SheetName="Vehicles" WorkbookPathResource="[LocalResource.FromPath(&quot;D:\\Arbeit\\Privat\\UiPath\\data\\vehicles.xlsx&quot;)]" />
   </Sequence>
 </Activity>

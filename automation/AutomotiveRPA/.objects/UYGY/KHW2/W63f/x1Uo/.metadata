@@ -1,0 +1,14 @@
+﻿{
+  "Name": "Hersteller ist ein Pfli…",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "x1UosBT6VEubdvtpz_aSEA",
+  "Reference": "xjwVc3yttUK70F2g9VDyXg/x1UosBT6VEubdvtpz_aSEA",
+  "ParentRef": "xjwVc3yttUK70F2g9VDyXg/W63f4kXBg0uF8pUYWsEDpw",
+  "Created": "2026-12-18T07:52:35.8292916Z",
+  "Updated": "2026-12-18T07:52:35.8292916Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
