@@ -1,38 +1,44 @@
 # Automotive RPA Automation
 
-**Automatisierte Fahrzeugdatenerfassung und Auftragsvorbereitung mit UiPath**
+[![CI](https://github.com/hamoudmohammed/automotive-rpa-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/hamoudmohammed/automotive-rpa-automation/actions/workflows/ci.yml)
+![UiPath Studio](https://img.shields.io/badge/RPA-UiPath%20Studio-FA4616?logo=uipath&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
 
-Dieses Projekt demonstriert eine praxisnahe Robotic Process Automation (RPA)-Lösung für die Automobilbranche. Ein UiPath-Roboter liest täglich eingehende Fahrzeugdaten aus einer Excel-Datei (`vehicles.xlsx`), validiert die Einträge, erfasst gültige Fahrzeuge automatisiert über die Weboberfläche einer internen Fahrzeugverwaltung (**AutoManager**), unterscheidet zwischen Business- und System-Exceptions und erstellt abschließend einen strukturierten Automatisierungsbericht.
+**Automatisierte Fahrzeugdatenerfassung und Ergebnisprotokollierung mit UiPath**
 
----
-
-## Projektziele
-
-- **Prozessautomatisierung:** Vollständige Übertragung von Fahrzeugdaten aus Excel in eine webbasierte Fahrzeugverwaltung ohne manuelle Eingabe.
-- **Datenvalidierung:** Prüfung auf Pflichtfelder, gültige Wertebereiche (Baujahr, Kilometerstand, Preis) sowie gültiges VIN-Format und Dublettenprüfung.
-- **Robustes Exception Handling:** Klare Trennung zwischen **Business Exceptions** (z. B. doppelte VIN, fehlende Daten) und **System Exceptions** (z. B. Browser-/Server-Timeout) inkl. `Retry Scope` und Screenshot-Aufnahme.
-- **Transparenz & Reporting:** Protokollierung jeder einzelnen Zeile (`Status`, `ErrorMessage`, `ProcessedAt`) sowie Erstellung eines zusammenfassenden Abschlussberichts.
+Dieses Projekt demonstriert eine praxisnahe **Robotic Process Automation (RPA)**-Lösung für die Automobilbranche. Ein UiPath-Roboter liest Fahrzeugdaten aus einer Excel-Datei (`data/vehicles.xlsx`), erfasst die Fahrzeuge automatisiert über die Weboberfläche der eigenen Testanwendung **AutoManager**, wertet das UI-Feedback (Erfolg, Duplikat oder Validierungsfehler) aus und schreibt Status, Fehlermeldung sowie Zeitstempel pro Zeile zurück in Excel.
 
 ---
 
-## Architektur & Ablauf
+## Projektziele & Highlights
+
+- **End-to-End UI- & Excel-Automatisierung:** Vollständige Übertragung von Fahrzeugdaten aus Excel in eine webbasierte Fahrzeugverwaltung ohne manuelle Eingabe (UiPath Modern Design & Object Repository).
+- **Validierung & Dublettenprüfung:** Prüfung auf Pflichtfelder, gültige Wertebereiche (Baujahr, Kilometerstand, Preis), 17-stelliges VIN-Format sowie VIN-Dubletten.
+- **Strukturierte Rückmeldung pro Datensatz:** Auswertung des `#status-banner` in der Weboberfläche und automatisches Zurückschreiben von `Status` (`Success`, `Duplicate`, `Validation Error`), `ErrorMessage` und `ProcessedAt` in `vehicles.xlsx`.
+- **Realistische Full-Stack-Testumgebung:** Eigene TypeScript/Express/SQLite-Web-App mit stabilen Selektoren, REST-API, CLI-Hilfsskripten, Integrationstests und GitHub Actions CI.
+
+---
+
+## Architektur & Prozessablauf
 
 ```mermaid
 flowchart LR
-    A["Excel: vehicles.xlsx"] --> B["UiPath Bot: ValidateData.xaml"]
-    B -->|Gültig| C["UiPath Bot: ProcessVehicle.xaml"]
-    B -->|Ungültig| D["Business Exception Log"]
-    C --> E["AutoManager Web-App (Frontend + API)"]
-    E --> F[("SQLite Datenbank")]
-    C -->|Erfolg| G["Status: Success"]
-    C -->|Fehler| H["Retry / Screenshot / Error Log"]
-    G --> I["GenerateReport.xaml"]
-    D --> I
-    H --> I
-    I --> J["Automatisierungsbericht (Excel/CSV)"]
+    A["Excel: data/vehicles.xlsx"] --> B["UiPath Bot: Main.xaml<br/>(Read Range + For Each Row)"]
+    B --> C["AutoManager Web-App<br/>(Chrome UI + Object Repository)"]
+    C --> D["Express REST-API"]
+    D --> E[("SQLite Datenbank")]
+    D --> F["Status-Banner (#status-banner)<br/>success / duplicate / error"]
+    F --> G["UiPath Bot:<br/>Get Attribute & Get Text"]
+    G --> H["Status, ErrorMessage &<br/>ProcessedAt zuweisen"]
+    H --> I["Write Range Workbook<br/>(data/vehicles.xlsx)"]
 ```
 
-Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md), [docs/process-description.md](docs/process-description.md) und im [docs/uipath-implementation-guide.md](docs/uipath-implementation-guide.md).
+Weiterführende Dokumentation:
+- [Architekturübersicht](docs/architecture.md)
+- [Prozessbeschreibung](docs/process-description.md)
+- [UiPath Implementierungsleitfaden](docs/uipath-implementation-guide.md)
 
 ---
 
@@ -40,38 +46,51 @@ Weitere Details befinden sich in [docs/architecture.md](docs/architecture.md), [
 
 ```text
 automotive-rpa-automation/
-├── .github/workflows/ci.yml    # GitHub Actions CI (Build, API-Tests & Excel-Generator-Check)
-├── automation/                 # UiPath Studio Projekt (Main, ValidateData, ProcessVehicle, GenerateReport)
-├── vehicle-management-app/     # Testumgebung: AutoManager Web-App (TypeScript, Node.js, SQLite, HTML/CSS/JS)
-│   ├── frontend/               # Weboberfläche (Erfassen, Bearbeiten, Filter, Sortierung, Stats, CSV-Export)
-│   ├── backend/                # Express REST-API & SQLite-Datenzugriff
-│   ├── database/               # SQLite-Schema
-│   ├── scripts/                # RPA-Helper-CLI (health, stats, seed, reset)
-│   └── tests/                  # API-Integrationstests (node:test)
-├── data/                       # Eingabedaten (vehicles.xlsx) & Generator-Skript
-├── reports/                    # Generierte Ausführungsberichte
-├── docs/                       # Prozessbeschreibung, Architektur & Screenshots
+├── .github/workflows/ci.yml        # GitHub Actions CI (Build, API-Tests & Excel-Generator-Check)
+├── automation/
+│   └── AutomotiveRPA/              # UiPath Studio Projekt (.NET Windows)
+│       ├── Main.xaml               # Hauptworkflow (Excel lesen, UI-Eingabe, Status auslesen, Excel schreiben)
+│       ├── .objects/               # UiPath Object Repository (AutoManager UI-Elemente)
+│       └── project.json            # Projektkonfiguration & Paketabhängigkeiten
+├── vehicle-management-app/         # Testumgebung: AutoManager Web-App
+│   ├── frontend/                   # HTML/CSS/JS UI (Erfassen, Bearbeiten, Suche, Filter, Sortierung, Stats, CSV)
+│   ├── backend/                    # Express REST-API (TypeScript) & SQLite-Datenzugriff
+│   ├── database/                   # SQLite-Schema (schema.sql)
+│   ├── scripts/                    # RPA-Helper-CLI (health, stats, seed, reset)
+│   └── tests/                      # API-Integrationstests (node:test)
+├── data/                           # Eingabe-/Ergebnisdatei (vehicles.xlsx) & Testdaten-Generator
+├── reports/                        # Geplante Ausführungsberichte
+├── docs/                           # Architektur, Prozessbeschreibung & Screenshots
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Verwendete Technologien
+## Excel-Datenformat (`data/vehicles.xlsx`)
 
-| Komponente | Technologie | Zweck |
+Das Arbeitsblatt **`Vehicles`** enthält sowohl die Eingabedaten als auch die vom Bot befüllten Ergebnisspalten:
+
+| Spalten | Typ | Beschreibung |
 |---|---|---|
-| RPA-Automatisierung | **UiPath Studio** | End-to-End UI- & Excel-Automatisierung |
-| Datenquelle | **Excel (.xlsx)** | Eingabeliste & Ergebnisprotokoll |
-| Web-Frontend | **HTML5, CSS3, Vanilla JS** | Weboberfläche „AutoManager“ mit stabilen UI-Selektoren |
-| Backend-API | **Node.js, TypeScript, Express** | REST-API inkl. VIN-Dublettenprüfung |
-| Datenbank | **SQLite** | Persistente Speicherung der erfassten Fahrzeuge |
-| Tests & CI | **node:test, tsx, GitHub Actions** | Automatisierter TypeScript-Build, API-Integrationstests & Daten-Check |
-| Versionierung | **Git & GitHub** | Versionskontrolle und Dokumentation |
+| `Hersteller`, `Modell`, `Baujahr`, `Kilometer`, `Preis`, `VIN`, `Kennzeichen` | Eingabe | Fahrzeugdaten für die Erfassung in AutoManager |
+| `Status` | Ausgabe (Bot) | `Success`, `Duplicate` oder `Validation Error` |
+| `ErrorMessage` | Ausgabe (Bot) | Leerer Wert bei Erfolg, sonst Meldung aus dem `#status-banner` |
+| `ProcessedAt` | Ausgabe (Bot) | Zeitstempel der Verarbeitung (`yyyy-MM-dd HH:mm:ss`) |
+
+> Der mitgelieferte Generator (`npm run generate:10`) erzeugt neben gültigen Fahrzeugen bewusst **3 Negativ-Testfälle** (doppelte VIN, negativer Preis, fehlendes Pflichtfeld `Modell`), um Business Exceptions direkt zu testen.
 
 ---
 
-## Schnellstart (Testumgebung)
+## Voraussetzungen
+
+- **Node.js** `>= 22` (empfohlen, entspricht der CI-Umgebung)
+- **Google Chrome** inkl. aktivierter **UiPath Browser Extension**
+- **UiPath Studio** (Windows, Modern UIAutomation & Excel Activities)
+
+---
+
+## Schnellstart
 
 ### 1. AutoManager Web-App starten
 
@@ -105,24 +124,59 @@ npm run reset-db   # Setzt alle Fahrzeuge für einen neuen RPA-Lauf zurück
 ```bash
 cd data
 npm install
-npm run generate:10    # Erzeugt vehicles.xlsx mit 10 Testfahrzeugen (inkl. Fehlerfällen)
-npm run generate:100   # Erzeugt vehicles.xlsx mit 100 Testfahrzeugen für Lasttests
+npm run generate:10    # Erzeugt data/vehicles.xlsx mit 10 Testfahrzeugen (inkl. Fehlerfällen)
+npm run generate:100   # Erzeugt data/vehicles.xlsx mit 100 Testfahrzeugen für Lasttests
 ```
 
 ### 3. UiPath Workflow ausführen
 
-1. Ordner `automation/` in **UiPath Studio** öffnen.
-2. Sicherstellen, dass `AutoManager` unter `http://localhost:3000` läuft.
-3. `Main.xaml` ausführen und den Ergebnisbericht im Ordner `reports/` prüfen.
+1. `automation/AutomotiveRPA/project.json` in **UiPath Studio** öffnen.
+2. Sicherstellen, dass **AutoManager** läuft und in **Google Chrome** unter `http://localhost:3000` geöffnet ist.
+3. Optional: Vor einem frischen Durchlauf `npm run reset-db` im Ordner `vehicle-management-app/` ausführen.
+4. Falls das Repository in einem anderen Pfad liegt, den Pfad zu `data/vehicles.xlsx` in `Read Range Workbook` / `Write Range Workbook` in `Main.xaml` anpassen.
+5. `Main.xaml` starten und anschließend die aktualisierten Spalten `Status`, `ErrorMessage` und `ProcessedAt` in `data/vehicles.xlsx` prüfen.
+
+---
+
+## AutoManager REST-API (Kurzübersicht)
+
+| Methode | Endpunkt | Beschreibung |
+|---|---|---|
+| `GET` | `/api/health` | Status-Check & aktuelle Fahrzeuganzahl |
+| `GET` | `/api/vehicles` | Fahrzeugliste (inkl. Suche, Filter & Sortierung) |
+| `GET` | `/api/vehicles/:id` | Einzelnes Fahrzeug per ID abrufen |
+| `GET` | `/api/vehicles/vin/:vin` | Einzelnes Fahrzeug per 17-stelliger VIN prüfen |
+| `GET` | `/api/vehicles/stats` | Bestandsstatistiken & Herstellerverteilung |
+| `GET` | `/api/vehicles/export` | CSV-Export (respektiert aktive Filter/Sortierung) |
+| `POST` | `/api/vehicles` | Neues Fahrzeug anlegen (inkl. Validierung & VIN-Check) |
+| `POST` | `/api/vehicles/bulk` | Mehrere Fahrzeuge gesammelt anlegen |
+| `PUT` | `/api/vehicles/:id` | Bestehendes Fahrzeug aktualisieren |
+| `DELETE` | `/api/vehicles/:id` | Einzelnes Fahrzeug löschen |
+| `DELETE` | `/api/vehicles` | Alle Fahrzeuge zurücksetzen (für RPA-Testläufe) |
+
+---
+
+## Verwendete Technologien
+
+| Komponente | Technologie | Zweck |
+|---|---|---|
+| RPA-Automatisierung | **UiPath Studio** (Modern UIAutomation & Object Repository) | End-to-End Browser- & Excel-Automatisierung |
+| Datenquelle & Protokoll | **Excel (.xlsx)** & **ExcelJS** | Eingabeliste, Testdaten-Generator & Ergebnisprotokoll |
+| Web-Frontend | **HTML5, CSS3, Vanilla JS** | Weboberfläche „AutoManager“ mit stabilen UI-Selektoren |
+| Backend-API | **Node.js 22, TypeScript, Express** | REST-API mit Eingabevalidierung & VIN-Dublettenprüfung |
+| Datenbank | **SQLite** | Persistente Speicherung der erfassten Fahrzeuge |
+| Tests & CI | **node:test, tsx, GitHub Actions** | Automatisierter TypeScript-Build, API-Tests & Daten-Check |
+| Versionierung | **Git & GitHub** | Versionskontrolle und Dokumentation |
 
 ---
 
 ## Roadmap
 
 - [x] Projektstruktur & Dokumentation
-- [x] AutoManager Web-App (Frontend, TypeScript-Backend, SQLite, CRUD, Stats, Filter/Sort, CSV-Export, Bulk-Import)
+- [x] AutoManager Web-App (Frontend, TypeScript-Backend, SQLite, CRUD, Stats, Filter/Sort, CSV-Export, Bulk-Import, VIN-Lookup)
 - [x] API-Integrationstests, RPA-Hilfsskripte & GitHub Actions CI
-- [x] Excel-Testdaten-Generator (`10` & `100` Fahrzeuge)
-- [ ] UiPath Workflows (`Main`, `ValidateData`, `ProcessVehicle`, `GenerateReport`)
-- [ ] End-to-End Testlauf mit 100 Fahrzeugen & Abschlussbericht
+- [x] Excel-Testdaten-Generator (`10` & `100` Fahrzeuge inkl. Negativ-Testfällen)
+- [x] UiPath Basis-Workflow (`Main.xaml`: Excel einlesen, AutoManager-Formulareingabe via Object Repository, `#status-banner` auswerten & Ergebnisse nach Excel zurückschreiben)
+- [ ] Modularisierung (`ValidateData.xaml`, `ProcessVehicle.xaml`, `GenerateReport.xaml`) & Retry-/Screenshot-Exception-Handling
+- [ ] End-to-End Lasttest mit 100 Fahrzeugen & separatem Abschlussbericht unter `reports/`
 - [ ] Screenshots & Demo-Video
